@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CableKPI — Suivi de production & KPI pour usines de câblage</title>
+<meta name="description" content="CableKPI: suivi de production et KPI OEE/TRS, FTQ, PPM pour usines de câblage. 500 MAD/mois individuel, 3 000 MAD/mois entreprises, essai gratuit 7 jours.">
+<style>
+:root{--navy:#0b1f3a;--navy2:#10294d;--teal:#0fb5a8;--amber:#f5a623;--bg:#f6f8fb;--card:#fff;--ink:#16233a;--mut:#5b6b82;--line:#dfe7f0;--ok:#0a8a5f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+a{color:var(--teal);text-decoration:none}
+.wrap{max-width:1120px;margin:auto;padding:0 20px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,31,58,.97);color:#fff}
+.nav{display:flex;align-items:center;gap:18px;padding:14px 0;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.35rem;color:#fff}.logo b{color:var(--teal)}.logo i{color:var(--amber);font-style:normal}
+.nav nav{display:flex;gap:16px;flex-wrap:wrap;margin-inline-start:auto}
+.nav nav a{color:#dbe7f5;font-size:.95rem}
+.lang{display:flex;gap:6px}
+.lang button{background:transparent;border:1px solid #3a5a85;color:#fff;border-radius:8px;padding:5px 11px;cursor:pointer;font:inherit}
+.lang button.on{background:var(--teal);border-color:var(--teal);color:#04231f;font-weight:700}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#0d3a4a);color:#fff;padding:64px 0 56px}
+.hero .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.badge{display:inline-block;background:rgba(15,181,168,.18);border:1px solid var(--teal);color:#7fe8dd;border-radius:999px;padding:4px 14px;font-size:.85rem;font-weight:600}
+h1{font-size:2.5rem;line-height:1.2;margin:16px 0 12px}
+.sub{color:#c9d9ec;font-size:1.1rem;max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;border-radius:10px;padding:13px 24px;font-weight:700;cursor:pointer;border:0;font:inherit}
+.btn-p{background:var(--amber);color:#2a1a00}.btn-s{background:transparent;color:#fff;border:1.5px solid #4a6f9e}
+.note{color:#9db6d2;font-size:.9rem;margin-top:14px}
+.dash{background:#fff;color:var(--ink);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.dash h3{margin:0 0 4px;font-size:1rem}.dash .ex{color:var(--mut);font-size:.8rem;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .v{font-size:1.7rem;font-weight:800}.kpi .l{color:var(--mut);font-size:.82rem}
+.bar{height:8px;background:#e3ebf4;border-radius:99px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.bar.a i{background:var(--amber)}
+section{padding:60px 0}
+h2{font-size:1.9rem;margin:0 0 8px}.lead{color:var(--mut);max-width:46em;margin:0 0 30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin:0 0 6px;font-size:1.05rem}.card p{margin:0;color:var(--mut);font-size:.93rem}
+.card .tag{display:inline-block;background:#e6f7f5;color:#067a70;border-radius:6px;padding:1px 8px;font-size:.78rem;font-weight:700;margin-bottom:10px}
+.alt{background:#fff;border-block:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+th,td{padding:13px 16px;text-align:start;border-bottom:1px solid var(--line);font-size:.95rem}
+th{background:var(--navy);color:#fff}td.y{color:var(--ok);font-weight:700}
+.toggle{display:inline-flex;background:#e3ebf4;border-radius:999px;padding:4px;margin-bottom:26px}
+.toggle button{border:0;background:transparent;padding:8px 20px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600}
+.toggle button.on{background:var(--navy);color:#fff}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.plan{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:28px}
+.plan.hot{border-color:var(--teal);box-shadow:0 14px 40px rgba(15,181,168,.18)}
+.price{font-size:2.2rem;font-weight:800}.price small{font-size:.95rem;color:var(--mut);font-weight:500}
+.plan ul{padding-inline-start:20px;color:var(--mut)}.plan li{margin:6px 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;margin-bottom:10px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}details p{color:var(--mut);margin:10px 0 0}
+form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;display:grid;gap:14px}
+label{font-weight:600;font-size:.92rem;display:grid;gap:6px}
+input,select,textarea{font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:10px;width:100%}
+footer{background:var(--navy);color:#c9d9ec;padding:36px 0;font-size:.92rem}
+footer a{color:#7fe8dd}
+@media(max-width:820px){.hero .grid{grid-template-columns:1fr}h1{font-size:2rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="#">Cable<b>KPI</b><i>.</i></a>
+<nav>
+<a href="#dept" data-i="n1"></a><a href="#kpi" data-i="n2"></a><a href="#price" data-i="n3"></a><a href="#faq" data-i="n4"></a>
+</nav>
+<div class="lang">
+<button data-lang="ar">العربية</button><button data-lang="fr" class="on">Français</button><button data-lang="en">English</button>
+</div>
+</div></header>
+
+<div class="hero"><div class="wrap grid">
+<div>
+<span class="badge" data-i="badge"></span>
+<h1 data-i="h1"></h1>
+<p class="sub" data-i="sub"></p>
+<div class="cta">
+<a class="btn btn-p" href="#order" data-i="cta1"></a>
+<a class="btn btn-s" href="#price" data-i="cta2"></a>
+</div>
+<p class="note" data-i="note"></p>
+</div>
+<div class="dash">
+<h3 data-i="dash"></h3><div class="ex" data-i="ex"></div>
+<div class="kpis">
+<div class="kpi"><div class="v">77,4%</div><div class="l">OEE / TRS</div><div class="bar"><i style="width:77%"></i></div></div>
+<div class="kpi"><div class="v">98,7%</div><div class="l">FTQ / FPY</div><div class="bar"><i style="width:99%"></i></div></div>
+<div class="kpi"><div class="v">12 841</div><div class="l">PPM</div><div class="bar a"><i style="width:42%"></i></div></div>
+<div class="kpi"><div class="v">SQCDP</div><div class="l" data-i="sqcdp"></div><div class="bar"><i style="width:86%"></i></div></div>
+</div>
+</div>
+</div></div>
+
+<section id="dept"><div class="wrap">
+<h2 data-i="dH"></h2><p class="lead" data-i="dL"></p>
+<div class="cards" id="depts"></div>
+</div></section>
+
+<section id="kpi" class="alt"><div class="wrap">
+<h2 data-i="kH"></h2><p class="lead" data-i="kL"></p>
+<div class="cards" id="kpicards"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2 data-i="diffH"></h2><p class="lead" data-i="diffL"></p>
+<table id="diff"></table>
+</div></section>
+
+<section id="price" class="alt"><div class="wrap">
+<h2 data-i="pH"></h2><p class="lead" data-i="pL"></p>
+<div class="toggle">
+<button id="mBtn" class="on" data-i="monthly"></button>
+<button id="yBtn" data-i="annual"></button>
+</div>
+<div class="plans">
+<div class="plan">
+<h3 data-i="plan1"></h3>
+<div class="price"><span data-m="500" data-y="5 000">500</span> MAD <small data-i="per"></small></div>
+<ul data-list="plan1f"></ul>
+<a class="btn btn-s" style="color:var(--navy);border-color:var(--navy)" href="#order" data-i="choose"></a>
+</div>
+<div class="plan hot">
+<h3 data-i="plan2"></h3>
+<div class="price"><span data-m="3 000" data-y="30 000">3 000</span> MAD <small data-i="per"></small></div>
+<ul data-list="plan2f"></ul>
+<a class="btn btn-p" href="#order" data-i="trial"></a>
+</div>
+</div>
+<p class="lead" style="margin-top:18px" data-i="pNote"></p>
+</div></section>
+
+<section><div class="wrap">
+<h2 data-i="howH"></h2><p class="lead" data-i="howL"></p>
+<div class="steps" id="steps"></div>
+</div></section>
+
+<section id="faq" class="alt"><div class="wrap">
+<h2 data-i="fH"></h2><div id="faqs" style="margin-top:24px"></div>
+</div></section>
+
+<section id="order"><div class="wrap">
+<h2 data-i="oH"></h2><p class="lead" data-i="oL"></p>
+<form id="orderForm">
+<label><span data-i="fName"></span><input name="name" required></label>
+<label><span data-i="fCo"></span><input name="company"></label>
+<label><span data-i="fMail"></span><input name="email" type="email" required></label>
+<label><span data-i="fPlan"></span>
+<select name="plan"><option data-i="optTrial"></option><option data-i="optInd"></option><option data-i="optEnt"></option></select></label>
+<label><span data-i="fMsg"></span><textarea name="msg" rows="4"></textarea></label>
+<button class="btn btn-p" type="submit" data-i="fSend"></button>
+<p class="note" style="color:var(--mut)" data-i="fNote"></p>
+</form>
+</div></section>
+
+<footer><div class="wrap">
+<b style="color:#fff">CableKPI</b> — <span data-i="foot"></span><br>
+<a href="https://github.com/eljayayoub/cablekpi" target="_blank" rel="noopener">github.com/eljayayoub/cablekpi</a>
+</div></footer>
+
+<script>
+const T={
+fr:{dir:"ltr",n1:"Départements",n2:"KPI",n3:"Tarifs",n4:"FAQ",badge:"Essai gratuit 7 jours — sans paiement",
+h1:"Le suivi de production pensé pour les usines de câblage",
+sub:"Vos équipes saisissent la production par poste, CableKPI calcule OEE/TRS, FTQ et PPM, alerte en cas de dérive et génère vos rapports — en arabe, français et anglais.",
+cta1:"Commencer l'essai gratuit",cta2:"Voir les tarifs",note:"Sans capteurs, sans matériel à installer : saisie tablette sur les postes manuels (coupe, assemblage, test électrique, emballage).",
+dash:"Tableau de bord — Ligne assemblage",ex:"Données d'exemple (démo)",sqcdp:"Sécurité · Qualité · Coût · Délai · Personnel",
+dH:"12 départements, un seul espace",dL:"Chaque service retrouve ses écrans, ses KPI et ses actions — sans noyer les opérateurs.",
+kH:"Les KPI qui comptent, calculés automatiquement",kL:"À partir des quantités, défauts, arrêts et temps saisis par poste.",
+diffH:"Pourquoi CableKPI plutôt qu'un MES classique ?",diffL:"Les solutions importées facturent par machine et exigent des capteurs. CableKPI est pensé pour le câblage manuel marocain.",
+pH:"Tarifs simples, par usine",pL:"Pas de prix par machine, pas de matériel loué. Annuel = 2 mois offerts.",
+monthly:"Mensuel",annual:"Annuel (−2 mois)",per:"/ mois",plan1:"Individuel / Consultant",plan2:"Entreprises",
+plan1f:["1 utilisateur, jusqu'à 10 espaces clients en lecture","KPI OEE/TRS, FTQ, PPM","Rapports CSV et PDF","Support par e-mail"],
+plan2f:["1 usine, utilisateurs illimités par rôle","12 départements, traçabilité OF/lots","Andon, SQCDP, Pareto, SPC, TV atelier","API, webhooks, audit log, SLA support"],
+choose:"Choisir",trial:"Essai gratuit 7 jours",
+pNote:"Usine supplémentaire : 2 400 MAD/mois. TVA 20 % selon régime (exonération/export possibles avec justificatif).",
+howH:"Comment ça marche",howL:"De l'essai à l'activation, sans carte bancaire.",
+steps:["Essai 7 jours : toutes les fonctions Entreprises, sans paiement ni RIB.","Commande : vous recevez une facture pro-forma avec référence de paiement.","Virement bancaire : le RIB vous est envoyé après la commande — jamais affiché publiquement.","Activation : votre espace est activé, vos données d'essai sont conservées."],
+fH:"Questions fréquentes",
+faqs:[["Faut-il des capteurs ou du matériel ?","Non. CableKPI fonctionne avec la saisie tablette par poste, adaptée aux stations manuelles de câblage. Import CSV et API sont aussi disponibles."],
+["Que se passe-t-il après les 7 jours d'essai ?","L'espace passe en lecture seule avec export de vos données. Si vous souscrivez, tout est conservé tel quel."],
+["Comment payer ?","Par virement bancaire après réception de la facture pro-forma. Le RIB est envoyé uniquement au client qui commande."],
+["Mes données m'appartiennent-elles ?","Oui : export garanti (CSV/PDF), hébergement et chiffrement documentés, posture CNDP loi 09-08, sans fausse certification."],
+["Avez-vous des clients de référence ?","CableKPI démarre : nous ne publions aucun faux témoignage. L'essai gratuit de 7 jours vous permet de juger sur vos propres données."]],
+oH:"Demander l'essai ou commander",oL:"Remplissez le formulaire : il prépare votre demande à envoyer via GitHub.",
+fName:"Nom complet",fCo:"Entreprise / usine",fMail:"E-mail professionnel",fPlan:"Offre souhaitée",
+optTrial:"Essai gratuit 7 jours",optInd:"Individuel — 500 MAD/mois",optEnt:"Entreprises — 3 000 MAD/mois",
+fMsg:"Votre besoin (lignes, postes, départements…)",fSend:"Préparer ma demande",
+fNote:"Aucune donnée n'est envoyée automatiquement : le bouton copie votre demande et ouvre notre page GitHub pour la déposer.",
+foot:"Suivi de production & KPI pour usines de câblage et industrie. Prix HT indicatifs, TVA selon régime."},
+en:{dir:"ltr",n1:"Departments",n2:"KPIs",n3:"Pricing",n4:"FAQ",badge:"7-day free trial — no payment",
+h1:"Production tracking built for cable harness plants",
+sub:"Your teams enter production per shift, CableKPI computes OEE, FTQ and PPM, alerts on drift and generates your reports — in Arabic, French and English.",
+cta1:"Start the free trial",cta2:"See pricing",note:"No sensors, no hardware to install: tablet entry on manual stations (cutting, assembly, electrical test, packing).",
+dash:"Dashboard — Assembly line",ex:"Example data (demo)",sqcdp:"Safety · Quality · Cost · Delivery · People",
+dH:"12 departments, one workspace",dL:"Each team gets its own screens, KPIs and actions — without overwhelming operators.",
+kH:"The KPIs that matter, computed automatically",kL:"From quantities, defects, downtime and times entered per shift.",
+diffH:"Why CableKPI over a classic MES?",diffL:"Imported solutions charge per machine and require sensors. CableKPI is built for manual cabling plants.",
+pH:"Simple pricing, per plant",pL:"No per-machine price, no rented hardware. Annual = 2 months free.",
+monthly:"Monthly",annual:"Annual (−2 months)",per:"/ month",plan1:"Individual / Consultant",plan2:"Companies",
+plan1f:["1 user, up to 10 client workspaces read-only","OEE, FTQ, PPM KPIs","CSV and PDF reports","Email support"],
+plan2f:["1 plant, unlimited users by role","12 departments, work-order/lot traceability","Andon, SQCDP, Pareto, SPC, shop-floor TV","API, webhooks, audit log, support SLA"],
+choose:"Choose",trial:"7-day free trial",
+pNote:"Additional plant: 2,400 MAD/month. 20% VAT depending on regime (exemption/export possible with proof).",
+howH:"How it works",howL:"From trial to activation, no bank card.",
+steps:["7-day trial: full Companies features, no payment, no bank details.","Order: you receive a pro-forma invoice with a payment reference.","Bank transfer: bank details (RIB) are sent after your order — never shown publicly.","Activation: your workspace goes live, trial data kept."],
+fH:"Frequently asked questions",
+faqs:[["Do we need sensors or hardware?","No. CableKPI uses tablet entry per shift, suited to manual cabling stations. CSV import and API are also available."],
+["What happens after the 7-day trial?","The workspace becomes read-only with data export. If you subscribe, everything is kept as is."],
+["How do we pay?","By bank transfer after receiving the pro-forma invoice. Bank details are sent only to the ordering customer."],
+["Do we own our data?","Yes: guaranteed export (CSV/PDF), documented hosting/encryption, Moroccan CNDP law 09-08 posture, no fake certification."],
+["Do you have reference customers?","CableKPI is starting out: we publish no fake testimonials. The 7-day free trial lets you judge on your own data."]],
+oH:"Request the trial or order",oL:"Fill in the form: it prepares your request to send via GitHub.",
+fName:"Full name",fCo:"Company / plant",fMail:"Work email",fPlan:"Plan",
+optTrial:"7-day free trial",optInd:"Individual — 500 MAD/month",optEnt:"Companies — 3,000 MAD/month",
+fMsg:"Your need (lines, stations, departments…)",fSend:"Prepare my request",
+fNote:"Nothing is sent automatically: the button copies your request and opens our GitHub page to submit it.",
+foot:"Production tracking & KPIs for cabling plants and industry. Indicative ex-VAT prices, VAT per regime."},
+ar:{dir:"rtl",n1:"الأقسام",n2:"المؤشرات",n3:"الأسعار",n4:"الأسئلة",badge:"تجربة مجانية 7 أيام — بدون دفع",
+h1:"تتبع الإنتاج المصمم لمصانع الكابلات",
+sub:"فرقك تُدخل الإنتاج كل وردية، وCableKPI يحسب OEE/TRS وFTQ وPPM، وينبّه عند الانحراف ويولّد التقارير — بالعربية والفرنسية والإنجليزية.",
+cta1:"ابدأ التجربة المجانية",cta2:"شاهد الأسعار",note:"بدون حساسات وبدون معدات: إدخال باللوحة في المحطات اليدوية (القطع، التجميع، الاختبار الكهربائي، التغليف).",
+dash:"لوحة القيادة — خط التجميع",ex:"بيانات مثال (عرض تجريبي)",sqcdp:"السلامة · الجودة · التكلفة · الآجال · الأفراد",
+dH:"12 قسمًا في فضاء واحد",dL:"كل مصلحة تجد شاشاتها ومؤشراتها وإجراءاتها — دون إغراق المشغّلين.",
+kH:"المؤشرات المهمة، محسوبة تلقائيًا",kL:"انطلاقًا من الكميات والعيوب والتوقفات والأوقات المدخلة كل وردية.",
+diffH:"لماذا CableKPI بدل MES تقليدي؟",diffL:"الحلول المستوردة تُحاسب لكل آلة وتفرض حساسات. CableKPI مصمم لمصانع الكابلات اليدوية.",
+pH:"أسعار بسيطة، لكل مصنع",pL:"لا سعر لكل آلة ولا معدات للكراء. السنوي = شهران مجانًا.",
+monthly:"شهري",annual:"سنوي (−شهران)",per:"/ شهر",plan1:"أفراد / مستشار",plan2:"شركات",
+plan1f:["مستخدم واحد، حتى 10 فضاءات عملاء للقراءة","مؤشرات OEE/TRS وFTQ وPPM","تقارير CSV وPDF","دعم بالبريد الإلكتروني"],
+plan2f:["مصنع واحد، مستخدمون غير محدودين بالأدوار","12 قسمًا، تتبع أوامر التصنيع والدفعات","Andon وSQCDP وPareto وSPC وشاشة ورشة","API وwebhooks وسجل تدقيق وSLA دعم"],
+choose:"اختر",trial:"تجربة مجانية 7 أيام",
+pNote:"مصنع إضافي: 2 400 درهم/شهر. TVA 20٪ حسب النظام (إعفاء/تصدير ممكنان بوثائق).",
+howH:"كيف يعمل؟",howL:"من التجربة إلى التفعيل، بدون بطاقة بنكية.",
+steps:["تجربة 7 أيام: كل مزايا الشركات، بدون دفع ولا RIB.","الطلب: تتوصل بفاتورة pro-forma مع مرجع الدفع.","التحويل البنكي: يُرسل إليك RIB بعد الطلب — لا يُعرض علنًا أبدًا.","التفعيل: يُفعَّل فضاؤك وتُحفظ بيانات التجربة."],
+fH:"أسئلة شائعة",
+faqs:[["هل نحتاج حساسات أو معدات؟","لا. يعمل CableKPI بالإدخال باللوحة كل وردية، المناسب لمحطات الكابلات اليدوية. يتوفر أيضًا استيراد CSV وAPI."],
+["ماذا بعد 7 أيام تجربة؟","يصبح الفضاء للقراءة فقط مع تصدير بياناتك. إذا اشتركت، يبقى كل شيء كما هو."],
+["كيف ندفع؟","بالتحويل البنكي بعد التوصل بالفاتورة pro-forma. يُرسل RIB فقط للزبون الذي طلب."],
+["هل البيانات ملكنا؟","نعم: تصدير مضمون (CSV/PDF)، استضافة وتشفير موثّقان، احترام قانون CNDP 09-08، بدون شهادات مزيفة."],
+["هل لديكم عملاء مرجعيون؟","CableKPI في البداية: لا ننشر شهادات مزيفة. التجربة المجانية 7 أيام تتيح لك الحكم على بياناتك."]],
+oH:"اطلب التجربة أو اشترك",oL:"املأ الاستمارة: تُحضّر طلبك لإرساله عبر GitHub.",
+fName:"الاسم الكامل",fCo:"الشركة / المصنع",fMail:"البريد المهني",fPlan:"العرض المطلوب",
+optTrial:"تجربة مجانية 7 أيام",optInd:"أفراد — 500 درهم/شهر",optEnt:"شركات — 3 000 درهم/شهر",
+fMsg:"حاجتك (الخطوط، المحطات، الأقسام…)",fSend:"حضّر طلبي",
+fNote:"لا يُرسل شيء تلقائيًا: الزر ينسخ طلبك ويفتح صفحتنا على GitHub لإيداعه.",
+foot:"تتبع الإنتاج والمؤشرات لمصانع الكابلات والصناعة. أسعار إرشادية دون TVA، والضريبة حسب النظام."}};
+
+const DEPT={
+fr:[["Production","Saisie par poste, cadence, takt, andon"],["Qualité","FTQ, PPM, Pareto, SPC, 8D, NCR, quarantaine lots"],["Maintenance","MTBF, MTTR, préventif, énergie kWh"],["Méthodes","Gammes, instructions de travail, équilibrage"],["Ingénierie","Changements, validations, capabilité"],["Logistique","Stock, OTIF, expéditions"],["Achats","Fournisseurs, PPM entrant, réclamations"],["Commercial","Commandes, délais, satisfaction"],["RH","Effectifs, absentéisme, matrice de formation"],["HSE","Incidents, audits, actions sécurité"],["IT","API, webhooks, rôles, audit log"],["Direction","SQCDP, coût de non-qualité en MAD, benchmarks"]],
+en:[["Production","Shift entry, rate, takt, andon"],["Quality","FTQ, PPM, Pareto, SPC, 8D, NCR, lot quarantine"],["Maintenance","MTBF, MTTR, preventive, energy kWh"],["Methods","Routings, work instructions, balancing"],["Engineering","Changes, validations, capability"],["Logistics","Stock, OTIF, shipments"],["Purchasing","Suppliers, incoming PPM, claims"],["Sales","Orders, lead times, satisfaction"],["HR","Headcount, absenteeism, training matrix"],["HSE","Incidents, audits, safety actions"],["IT","API, webhooks, roles, audit log"],["Management","SQCDP, cost of non-quality in MAD, benchmarks"]],
+ar:[["الإنتاج","إدخال كل وردية، الإيقاع، takt، andon"],["الجودة","FTQ وPPM وPareto وSPC و8D وNCR وحجر الدفعات"],["الصيانة","MTBF وMTTR والصيانة الوقائية وطاقة kWh"],["المناهج","مسارات العمل وتعليمات الشغل والموازنة"],["الهندسة","التغييرات والمصادقات والقدرة"],["اللوجستيك","المخزون وOTIF والشحنات"],["المشتريات","الموردون وPPM الوارد والشكايات"],["التجاري","الطلبات والآجال والرضا"],["الموارد البشرية","الأفراد والغياب ومصفوفة التكوين"],["HSE","الحوادث والتدقيقات وإجراءات السلامة"],["IT","API وwebhooks والأدوار وسجل التدقيق"],["الإدارة","SQCDP وتكلفة اللاجودة بالدرهم والمقارنات"]]};
+
+const KPI={
+fr:[["OEE / TRS","Disponibilité × performance × qualité, décomposé par ligne et par poste."],["FTQ / FPY","Bon du premier coup, par référence et par opération (sertissage, continuité, hi-pot)."],["PPM","Interne et client, avec Pareto des défauts et coût de non-qualité en MAD."],["Arrêts & MTBF/MTTR","Causes d'arrêt, andon, maintenance préventive et disponibilité machines."],["Traçabilité","OF, lots parent/composant, généalogie, quarantaine et porte NCR."],["Rapports","CSV, PDF imprimable, TV atelier, import CSV validé, API et webhooks signés."]],
+en:[["OEE","Availability × performance × quality, broken down by line and shift."],["FTQ / FPY","First-time quality by part number and operation (crimp, continuity, hi-pot)."],["PPM","Internal and customer, with defect Pareto and cost of non-quality in MAD."],["Downtime & MTBF/MTTR","Stop causes, andon, preventive maintenance and machine availability."],["Traceability","Work orders, parent/component lots, genealogy, quarantine and NCR gate."],["Reports","CSV, printable PDF, shop-floor TV, validated CSV import, API and signed webhooks."]],
+ar:[["OEE / TRS","التوفر × الأداء × الجودة، مفصّلًا حسب الخط والوردية."],["FTQ / FPY","الجودة من أول مرة حسب المرجع والعملية (الضغط، الاستمرارية، hi-pot)."],["PPM","داخلي ولدى العميل، مع Pareto العيوب وتكلفة اللاجودة بالدرهم."],["التوقفات وMTBF/MTTR","أسباب التوقف وandon والصيانة الوقائية وتوفر الآلات."],["التتبع","أوامر التصنيع ودفعات الأصل/المكوّن والنسب والحجر وبوابة NCR."],["التقارير","CSV وPDF للطباعة وشاشة ورشة واستيراد CSV موثّق وAPI وwebhooks موقعة."]]};
+
+const DIFF={
+fr:[["","CableKPI","MES importés"],["Prix","3 000 MAD/mois par usine, plat","Par machine / par ligne, souvent en devises"],["Matériel","Aucun : saisie tablette","Capteurs et boîtiers loués"],["Langues","Arabe RTL, français, anglais","Rarement l'arabe"],["Essai","7 jours gratuit, sans RIB","Démo commerciale"],["Paiement","Pro-forma + virement, RIB après commande","Carte / contrat annuel"]],
+en:[["","CableKPI","Imported MES"],["Price","Flat 3,000 MAD/month per plant","Per machine / per line, often in foreign currency"],["Hardware","None: tablet entry","Sensors and rented devices"],["Languages","Arabic RTL, French, English","Rarely Arabic"],["Trial","7 days free, no bank details","Sales demo"],["Payment","Pro-forma + bank transfer, details after order","Card / annual contract"]],
+ar:[["","CableKPI","MES مستورد"],["السعر","3 000 درهم/شهر للمصنع، ثابت","لكل آلة / لكل خط، غالبًا بعملات أجنبية"],["المعدات","لا شيء: إدخال باللوحة","حساسات وأجهزة للكراء"],["اللغات","العربية RTL والفرنسية والإنجليزية","نادرًا العربية"],["التجربة","7 أيام مجانًا، بدون RIB","عرض تجاري"],["الدفع","Pro-forma + تحويل، RIB بعد الطلب","بطاقة / عقد سنوي"]]};
+
+let lang="fr";
+function render(){
+ const t=T[lang];
+ document.documentElement.lang=lang;document.documentElement.dir=t.dir;
+ document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=t[e.dataset.i]||""});
+ document.querySelectorAll("[data-list]").forEach(e=>{e.innerHTML=t[e.dataset.list].map(x=>"<li>"+x+"</li>").join("")});
+ document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+ document.getElementById("depts").innerHTML=DEPT[lang].map(d=>'<div class="card"><span class="tag">CableKPI</span><h3>'+d[0]+'</h3><p>'+d[1]+'</p></div>').join("");
+ document.getElementById("kpicards").innerHTML=KPI[lang].map(d=>'<div class="card"><h3>'+d[0]+'</h3><p>'+d[1]+'</p></div>').join("");
+ document.getElementById("diff").innerHTML=DIFF[lang].map((r,i)=>"<tr>"+r.map((c,j)=>i===0?"<th>"+c+"</th>":'<td class="'+(j===1?"y":"")+'">'+c+"</td>").join("")+"</tr>").join("");
+ document.getElementById("steps").innerHTML=t.steps.map(s=>'<div class="step">'+s+"</div>").join("");
+ document.getElementById("faqs").innerHTML=t.faqs.map(f=>"<details><summary>"+f[0]+"</summary><p>"+f[1]+"</p></details>").join("");
+}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;render()});
+const mBtn=document.getElementById("mBtn"),yBtn=document.getElementById("yBtn");
+function setPeriod(y){
+ mBtn.classList.toggle("on",!y);yBtn.classList.toggle("on",y);
+ document.querySelectorAll("[data-m]").forEach(e=>e.textContent=y?e.dataset.y:e.dataset.m);
+}
+mBtn.onclick=()=>setPeriod(false);yBtn.onclick=()=>setPeriod(true);
+document.getElementById("orderForm").onsubmit=e=>{
+ e.preventDefault();
+ const f=new FormData(e.target);
+ const txt="CableKPI — "+f.get("plan")+"\n"+f.get("name")+" / "+(f.get("company")||"")+"\n"+f.get("email")+"\n"+(f.get("msg")||"");
+ if(navigator.clipboard)navigator.clipboard.writeText(txt);
+ window.open("https://github.com/eljayayoub/cablekpi/issues/new?title="+encodeURIComponent("CableKPI: "+f.get("plan"))+"&body="+encodeURIComponent(txt),"_blank");
+};
+render();
+</script>
+</body>
+</html>
