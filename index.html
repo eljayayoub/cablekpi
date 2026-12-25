@@ -141,7 +141,7 @@ ${[["💰","w1"],["📱","w2"],["📈","w3"],["📄","w4"]].map(([i,k])=>`<div c
 <div><label>${t("roiDown")}</label><input id="roiH" type="number" value="40" min="0" oninput="roi()"></div>
 <div><label>${t("roiCost")}</label><input id="roiC" type="number" value="1500" min="0" oninput="roi()"></div></div>
 <p style="font-size:1.25rem"><b>${t("roiRes")} <span id="roiOut" style="color:var(--red)">60 000 MAD</span></b></p></div>
-<div class="card" style="margin-top:16px"><h3>FAQ</h3><p><b>?</b> ${t("trialNote")}</p><p>📧 <a href="mailto:eljayayoub11@gmail.com"><b>eljayayoub11@gmail.com</b></a> · CableKPI — Kénitra, Maroc</p><p><b>500 / 3 000 MAD</b> · OEE/TRS · FTQ · PPM · CSV · PDF</p><p>🔒 ${t("appP")}</p></div>
+${compareHTML()}<div class="card" style="margin-top:16px"><h3>FAQ</h3><p><b>?</b> ${t("trialNote")}</p><p>📧 <a href="mailto:eljayayoub11@gmail.com"><b>eljayayoub11@gmail.com</b></a> · CableKPI — Kénitra, Maroc</p><p><b>500 / 3 000 MAD</b> · OEE/TRS · FTQ · PPM · CSV · PDF</p><p>🔒 ${t("appP")}</p></div>
 </div></section>`}
 function deptHTML(){return `<section><div class="wrap"><h2>${t("deptT")}</h2><p class="sub">${t("deptP")}</p><div class="grid">
 ${DEPT.map(([i,n,d,tags])=>`<div class="card"><div class="ico">${i}</div><h3>${esc(n[lang])}</h3><p>${esc(d[lang])}</p>${tags.map(x=>`<span class="tag">${x}</span>`).join("")}</div>`).join("")}
@@ -196,7 +196,7 @@ if(w){h+=`<div class="appbar no-print">${[["dash",t("dash")],["entry",t("entry")
 <h3>${esc(w.name)} ${w.demo?`<span class="tag">${t("demoTag")}</span>`:""}</h3>`;
 const fw={...w,entries:w.entries.filter(e=>(!fLine||e.line===fLine)&&(!fShift||e.shift===fShift)&&(!fFrom||e.date>=fFrom)&&(!fTo||e.date<=fTo))};
 h+=`<div class="appbar no-print"><select style="width:auto" onchange="fLine=this.value;render()"><option value="">${t("line")} : ${t("active")}</option>${w.lines.map(l=>`<option ${fLine===l?"selected":""}>${esc(l)}</option>`).join("")}</select><select style="width:auto" onchange="fShift=this.value;render()"><option value="">${t("shift")} : A/B/C</option>${["A","B","C"].map(s=>`<option ${fShift===s?"selected":""}>${s}</option>`).join("")}</select><input type="date" style="width:auto" value="${fFrom}" onchange="fFrom=this.value;render()"><input type="date" style="width:auto" value="${fTo}" onchange="fTo=this.value;render()"><button onclick="backupJSON()">⬇ JSON</button><label class="btn btn-line" style="min-height:46px;margin:0">⬆ JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(event)"></label></div>`;
-if(appTab==="dash")h+=dashHTML(fw)+entriesHTML(fw);
+if(appTab==="dash")h+=scoreboardHTML(fw)+dashHTML(fw)+alertsHTML(fw)+checklistHTML(w)+workspacePlusHTML(w)+entriesHTML(fw);
 else if(appTab==="entry")h+=w.lines.length?entryForm(w):`<div class="notice n-warn">${t("lineReq")}</div>`;
 else if(appTab==="lines")h+=`<form class="card" onsubmit="addLine(event)"><h3>${t("lines")}</h3><p>${w.lines.map(l=>`<span class="tag" style="font-size:.95rem;padding:6px 12px">${esc(l)}</span>`).join(" ")||"—"}</p><label>${t("lineName")}</label><input id="lineName" placeholder="Coupe / Assemblage / Test électrique"><button class="btn btn-teal" style="margin-top:12px">${t("addLine")}</button></form>`;
 else h+=entriesHTML(fw)}
@@ -212,6 +212,48 @@ ${orderMsg?`<div class="notice n-ok">${orderMsg}</div>`:""}
 <button class="btn btn-amber" style="width:100%;margin-top:16px">${t("sendOrder")}</button>
 <p style="color:var(--mut);font-size:.9rem">${t("trialNote")}</p></form></div></section>`}
 function render(){nav();$("#app").innerHTML=view==="home"?homeHTML():view==="dept"?deptHTML():view==="pricing"?pricingHTML():view==="app"?appHTML():orderHTML();if(view==="home")roi();if(view==="dept")deptKpi()}
+
+// --- Competitor-inspired improvements (original implementation) ---
+function alertsHTML(w){const a=agg(w.entries);if(!a)return"";const al=[];const tgt=w.targetOEE||70;
+if(a.OEE<tgt)al.push(`⚠ OEE ${fmt(a.OEE)}% < objectif ${tgt}%`);
+const down=w.entries.reduce((x,e)=>x+e.down,0),plan=w.entries.reduce((x,e)=>x+e.planned,0);
+if(plan&&down/plan>0.15)al.push(`⚠ Arrêts ${fmt(down/plan*100)}% du temps planifié (${down} min)`);
+if(a.PPM>5000)al.push(`⚠ PPM ${fmt(a.PPM,0)} — qualité à surveiller`);
+if(!al.length)al.push("✅ Aucune alerte : OEE, arrêts et qualité dans les seuils.");
+return `<div class="card" style="margin-top:16px"><h3>🔔 Alertes & objectif</h3>${al.map(x=>`<p>${x}</p>`).join("")}
+<label>Objectif OEE %</label><input type="number" min="1" max="100" value="${tgt}" onchange="ws().targetOEE=+this.value;save();render()">
+<p><small>Benchmark indicatif : 85% = « world class » théorique (A×P×Q), rarement atteint en câblage manuel — comparez-vous d'abord à vos propres semaines.</small></p></div>`}
+function scoreboardHTML(w){const a=agg(w.entries);if(!a)return"";const today=new Date().toISOString().slice(0,10);
+const te=w.entries.filter(e=>e.date===today);const ta=agg(te.length?te:w.entries.slice(0,1));
+const target=ta?Math.round(ta.idealQty):0;
+return `<div class="card" style="margin-top:16px;background:var(--navy);color:#fff"><h3>📺 Scoreboard atelier — ${esc(w.name)} ${w.project?"· "+esc(w.project):""}</h3>
+<div class="dash"><div class="dcard"><span>Bonnes pièces</span><b>${ta?ta.good:0}</b></div><div class="dcard"><span>Objectif (cadence idéale)</span><b>${target}</b></div><div class="dcard"><span>OEE</span><b>${ta?fmt(ta.OEE):"—"}%</b></div><div class="dcard"><span>Arrêts (min)</span><b>${te.reduce((x,e)=>x+e.down,0)}</b></div></div>
+<p><small>Affichez cet écran sur une TV/tablette de l'atelier. Données saisies manuellement — pas de capteurs.</small></p></div>`}
+function checklistHTML(w){const items=["Démarrage ligne vérifié","Première pièce contrôlée (FTQ)","Outillage / sertissage calibré","Matière et lot OF confirmés","Zone 5S propre","Fin de poste : quantités saisies"];
+w.checks=w.checks||{};const today=new Date().toISOString().slice(0,10);
+return `<div class="card" style="margin-top:16px"><h3>✅ Checklist poste — ${today}</h3>${items.map((x,i)=>{const k=today+"_"+i;return `<label style="display:flex;gap:10px;align-items:center;font-size:1rem;color:var(--ink)"><input type="checkbox" style="width:24px;height:24px" ${w.checks[k]?"checked":""} onchange="ws().checks['${k}']=this.checked;save()">${x}</label>`}).join("")}</div>`}
+function reportText(w,period){const now=new Date();const list=w.entries.filter(e=>period==="day"?e.date===now.toISOString().slice(0,10):e.date.slice(0,7)===now.toISOString().slice(0,7));
+const a=agg(list);const head=`CableKPI — Rapport ${period==="day"?"journalier":"mensuel"} ${w.name}${w.project?" · Projet: "+w.project:""} — ${now.toISOString().slice(0,10)}`;
+if(!a)return head+"\nAucune saisie sur la période.";
+return [head,`Saisies: ${list.length} · Lignes: ${[...new Set(list.map(e=>e.line))].join(", ")}`,`Production totale: ${list.reduce((x,e)=>x+e.total,0)} · Bonnes: ${list.reduce((x,e)=>x+e.good,0)} · Défauts: ${list.reduce((x,e)=>x+e.defects,0)} · Rebut: ${list.reduce((x,e)=>x+e.scrap,0)} · Retouches: ${list.reduce((x,e)=>x+e.rework,0)}`,`OEE/TRS: ${fmt(a.OEE)}% (Dispo ${fmt(a.A)}% × Perf ${fmt(a.P)}% × Qual ${fmt(a.Q)}%)`,`FTQ: ${fmt(a.FTQ)}% · PPM: ${fmt(a.PPM,0)} · Cadence réelle: ${fmt(a.cad,0)}/h`,`Arrêts: ${list.reduce((x,e)=>x+e.down,0)} min`].join("\n")}
+function downloadReport(period){const w=ws();if(!w)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([reportText(w,period)],{type:"text/plain"}));a.download="cablekpi-rapport-"+period+"-"+w.name.replace(/\W+/g,"-")+".txt";a.click();URL.revokeObjectURL(a.href)}
+function emailReport(period){const w=ws();if(!w)return;const to=w.reportEmail||"";location.href="mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent("CableKPI rapport "+period+" — "+w.name)+"&body="+encodeURIComponent(reportText(w,period))}
+function workspacePlusHTML(w){return `<div class="card" style="margin-top:16px"><h3>🏭 Mon espace personnalisé</h3><div class="formgrid">
+<div><label>Entreprise</label><input value="${esc(w.name)}" onchange="ws().name=this.value;save();render()"></div>
+<div><label>Projet</label><input value="${esc(w.project||"")}" placeholder="Ex. Faisceau moteur X" onchange="ws().project=this.value;save()"></div>
+<div><label>E-mail rapport</label><input type="email" value="${esc(w.reportEmail||"")}" placeholder="production@entreprise.ma" onchange="ws().reportEmail=this.value;save()"></div></div>
+<div class="cta-row"><button class="btn btn-teal" onclick="downloadReport('day')">⬇ Rapport du jour</button><button class="btn btn-line" onclick="downloadReport('month')">⬇ Rapport du mois</button><button class="btn btn-navy" onclick="emailReport('day')">✉ Envoyer rapport jour</button><button class="btn btn-line" onclick="emailReport('month')">✉ Envoyer rapport mois</button></div>
+<p><small>L'envoi ouvre votre messagerie avec le rapport prêt — aucun envoi automatique sans votre clic.</small></p></div>`}
+function compareHTML(){return `<div class="card" style="margin-top:22px"><h3>Pourquoi pas un MES classique ?</h3><div class="tblwrap"><table>
+<tr><th></th><th>MES / monitoring classique</th><th>CableKPI</th></tr>
+<tr><td>Facturation</td><td>Par machine / par ligne, souvent €125–$399+ /machine/mois, matériel en plus</td><td><b>Fixe par usine : 500 / 3 000 MAD</b>, toutes lignes</td></tr>
+<tr><td>Matériel</td><td>Capteurs, boîtiers IoT, installation</td><td><b>Zéro matériel</b> — téléphone/tablette existants</td></tr>
+<tr><td>Démarrage</td><td>Démo commerciale, pilote, intégration PLC/ERP</td><td><b>Essai 7 jours immédiat</b>, sans carte</td></tr>
+<tr><td>Postes manuels câblage</td><td>Pensés machines automatiques</td><td><b>Conçu coupe / sertissage / assemblage / test</b></td></tr>
+<tr><td>Langues</td><td>Anglais surtout</td><td><b>Arabe · Français · English</b></td></tr></table></div>
+<p><small>Fourchettes publiques relevées chez des éditeurs de monitoring OEE en déc. 2026, à titre indicatif — vérifiez les tarifs actuels chez chaque éditeur. CableKPI ne remplace pas un MES connecté machines quand l'automatisation capteur est requise.</small></p>
+<h3>Démarrage en 3 étapes</h3><p><b>1.</b> Créez votre espace (entreprise, lignes, projet) &nbsp; <b>2.</b> Saisissez un poste (2 minutes) &nbsp; <b>3.</b> Recevez OEE/FTQ/PPM, alertes et rapport e-mail</p></div>`}
+
 render();
 </script>
 </body></html>
