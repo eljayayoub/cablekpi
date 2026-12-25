@@ -13,7 +13,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(10,26,47,.97);color:#fff
 .logo{font-weight:900;font-size:1.35rem}.logo b{color:var(--amber)}.logo span{color:var(--teal)}
 .nav nav{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
 .nav nav button{background:none;border:0;color:#dbe7f3;padding:9px 12px;border-radius:10px;font-weight:600;min-height:44px}
-.nav nav button.on{background:var(--navy2);color:#fff}
+.nav nav button.on{background:var(--navy2);color:#fff}.nav nav button.acct{background:var(--amber);color:#201300;font-weight:900}.acctcard{border:2.5px solid var(--amber)}
 .lang{display:flex;gap:4px}.lang button{background:var(--navy2);color:#fff;border:1px solid #2a4a6b;border-radius:9px;padding:8px 11px;font-weight:700;min-height:44px}.lang button.on{background:var(--amber);color:#201300}
 .hero{background:linear-gradient(135deg,var(--navy),#0d2f45 60%,#0b3b3a);color:#fff;padding:52px 0 44px}
 .hero h1{font-size:clamp(1.9rem,5.5vw,3.2rem);line-height:1.12;margin:.2em 0}.hero h1 em{color:var(--amber);font-style:normal}
@@ -51,7 +51,7 @@ footer{background:var(--navy);color:#bcd2e4;padding:36px 0 90px}footer b{color:#
 <header><div class="wrap nav"><div class="logo">Cable<b>KPI</b><span>.</span></div><nav id="mainnav"></nav><div class="lang" id="langbar"></div></div></header>
 <main id="app"></main>
 <footer><div class="wrap" id="foot"></div></footer>
-<div class="stickycta no-print"><button class="btn btn-amber" onclick="go('app')" id="stickyTrial"></button><button class="btn btn-navy" onclick="go('pricing')" id="stickyPrice"></button></div>
+<div class="stickycta no-print"><button class="btn btn-amber" onclick="go('app')" id="stickyTrial"></button><button class="btn btn-navy" onclick="go('account')" id="stickyAccount"></button></div>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -78,6 +78,7 @@ let lang=localStorage.getItem("ck_lang")||"fr"; if(!T[lang])lang="fr";
 let view="home", annual=false, appTab="dash", msg="", orderMsg="", planSel="Entreprises 3000 MAD", fLine="", fShift="", fFrom="", fTo="";
 let DB; try{DB=JSON.parse(localStorage.getItem("ck_db")||"null")}catch(e){DB=null}
 if(!DB||!Array.isArray(DB.ws))DB={ws:[],active:null,trialStart:null,orders:[]};
+if(!Array.isArray(DB.orders))DB.orders=[]; if(DB.account===undefined)DB.account=null;
 const save=()=>localStorage.setItem("ck_db",JSON.stringify(DB));
 const t=k=>T[lang][k]||k;
 const ws=()=>DB.ws.find(w=>w.id===DB.active)||null;
@@ -127,14 +128,38 @@ function importJSON(ev){const f=ev.target.files[0];if(!f)return;f.text().then(tx
 function deptKpi(){const g=id=>+($('#'+id)?.value||0);const el=$('#deptOut');if(!el)return;
 el.textContent='MTBF '+(g('d_stops')?fmt(g('d_run')/g('d_stops')):'—')+' h · MTTR '+(g('d_stops2')?fmt(g('d_rep')/g('d_stops2')):'—')+' h · Absence '+(g('d_tot')?fmt(g('d_abs')/g('d_tot')*100):'—')+'% · OTIF '+(g('d_ord')?fmt(g('d_ot')/g('d_ord')*100):'—')+'%'}
 function roi(){const h=+($("#roiH")?.value||0),c=+($("#roiC")?.value||0);const el=$("#roiOut");if(el)el.textContent=fmt(h*c,0)+" MAD"}
-function nav(){const items=[["home",t("home")],["dept",t("dept")],["pricing",t("pricing")],["app",t("app")],["order",t("order")]];
-$("#mainnav").innerHTML=items.map(([v,l])=>`<button class="${view===v?"on":""}" onclick="go('${v}')">${l}</button>`).join("");
+
+const ACCT={fr:{account:"👤 Mon compte",login:"Se connecter / Créer mon compte",enter:"Entrer dans mon espace →",hello:"Bonjour",myws:"Mes espaces de travail",myorders:"Mes commandes",logout:"Se déconnecter",name:"Nom complet",company:"Entreprise",email:"E-mail",note:"Version GitHub : votre compte et vos données restent sur cet appareil (aucun mot de passe demandé ici). Pour l'espace cloud multi-appareils, commandez ou démarrez l'essai — activation immédiate après paiement + reçu rapprochés.",contact:"Contact CableKPI",noorder:"Aucune commande sur cet appareil.",nows:"Aucun espace pour le moment — créez le vôtre ou chargez la démo.",trial:"Essai gratuit 7 jours",sub:"Abonnement : 500 MAD (Individuel) · 3 000 MAD (Entreprises), sans TVA."},
+en:{account:"👤 My account",login:"Log in / Create my account",enter:"Enter my workspace →",hello:"Hello",myws:"My workspaces",myorders:"My orders",logout:"Log out",name:"Full name",company:"Company",email:"Email",note:"GitHub version: your account and data stay on this device (no password asked here). For the multi-device cloud workspace, order or start the trial — immediate activation after matched payment + receipt.",contact:"Contact CableKPI",noorder:"No orders on this device.",nows:"No workspace yet — create yours or load the demo.",trial:"Free 7-day trial",sub:"Subscription: 500 MAD (Individual) · 3,000 MAD (Companies), no VAT added."},
+ar:{account:"👤 حسابي",login:"تسجيل الدخول / إنشاء حسابي",enter:"دخول لمساحة العمل ديالي ←",hello:"مرحباً",myws:"مساحات العمل ديالي",myorders:"الطلبات ديالي",logout:"تسجيل الخروج",name:"الاسم الكامل",company:"الشركة",email:"الإيميل",note:"نسخة GitHub: الحساب والمعطيات كيبقاو في هاد الجهاز (بلا كلمة سر هنا). لمساحة cloud على جميع الأجهزة، اطلب أو بدا التجربة — التفعيل فوري بعد الأداء والوصل المطابقين.",contact:"تواصل مع CableKPI",noorder:"حتى طلب ما كاين في هاد الجهاز.",nows:"حتى مساحة ما كاينة — أنشئ ديالك أو حمّل العرض.",trial:"تجربة مجانية 7 أيام",sub:"الاشتراك: 500 درهم (أفراد) · 3000 درهم (شركات)، بلا TVA."}};
+const a=k=>(ACCT[lang]||ACCT.fr)[k]||k;
+function accountLogin(ev){ev.preventDefault();const name=$("#ac_name").value.trim(),email=$("#ac_email").value.trim(),company=$("#ac_company").value.trim();
+if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg=t("req");render();return}
+DB.account={name,email,company,at:new Date().toISOString()};save();msg="✓ "+a("hello")+" "+name;go("account")}
+function accountLogout(){DB.account=null;save();go("home")}
+function accountHTML(){const ac=DB.account;const td=trialDays();
+const head=`<section><div class="wrap"><h2>${a("account")}</h2><p class="sub">${a("sub")}</p>${msg?`<div class="notice n-ok">${esc(msg)}</div>`:""}`;
+const contact=`<div class="card" style="margin-top:16px"><h3>📧 ${a("contact")}</h3><p><a href="mailto:eljayayoub11@gmail.com"><b>eljayayoub11@gmail.com</b></a> · CableKPI — Kénitra, Maroc</p><p>${a("note")}</p></div>`;
+if(!ac)return head+`<div class="card acctcard" style="max-width:560px"><h3>${a("login")}</h3>
+<form onsubmit="accountLogin(event)"><label>${a("name")} *</label><input id="ac_name" autocomplete="name" required>
+<label>${a("email")} *</label><input id="ac_email" type="email" autocomplete="email" placeholder="vous@entreprise.ma" required>
+<label>${a("company")}</label><input id="ac_company" autocomplete="organization">
+<button class="btn btn-amber" style="width:100%;margin-top:16px">${a("enter")}</button></form>
+<div class="cta-row"><button class="btn btn-teal" onclick="startTrial()">${a("trial")}</button><button class="btn btn-line" onclick="loadDemo();go('app')">Démo</button></div></div>${contact}</div></section>`;
+return head+`<div class="card acctcard"><h3>${a("hello")} ${esc(ac.name)}${ac.company?" — "+esc(ac.company):""}</h3>
+<p>📧 ${esc(ac.email)}${td!==null?" · ⏳ "+t("trialOn")+" "+td:""}</p>
+<div class="cta-row"><button class="btn btn-amber" onclick="go('app')">${a("enter")}</button><button class="btn btn-line" onclick="go('order')">${t("order")}</button><button class="btn btn-red" onclick="accountLogout()">${a("logout")}</button></div></div>
+<div class="card" style="margin-top:16px"><h3>${a("myws")}</h3>${DB.ws.length?DB.ws.map(w=>`<div class="wsitem"><span><b>${esc(w.name)}</b> ${w.city?"· "+esc(w.city):""} ${w.demo?"· DÉMO":""} · ${w.lines.length} ${t("lines")} · ${w.entries.length} ${t("entries")}</span><button class="btn ${DB.active===w.id?"btn-teal":"btn-line"}" onclick="DB.active='${w.id}';save();go('app')">${DB.active===w.id?t("active"):t("open")}</button></div>`).join(""):`<p>${a("nows")}</p>`}</div>
+<div class="card" style="margin-top:16px"><h3>${a("myorders")}</h3>${DB.orders.length?DB.orders.map(o=>`<p><b>${esc(o.ref)}</b> · ${esc(o.plan)} · ${esc(o.email)} · ${esc((o.at||"").slice(0,10))}</p>`).join(""):`<p>${a("noorder")}</p>`}</div>${contact}</div></section>`}
+
+function nav(){const items=[["home",t("home")],["dept",t("dept")],["pricing",t("pricing")],["app",t("app")],["order",t("order")],["account",a("account")]];
+$("#mainnav").innerHTML=items.map(([v,l])=>`<button class="${view===v?"on":""}${v==="account"?" acct":""}" onclick="go('${v}')">${l}</button>`).join("");
 $("#langbar").innerHTML=[["ar","العربية"],["fr","FR"],["en","EN"]].map(([l,n])=>`<button class="${lang===l?"on":""}" onclick="setLang('${l}')">${n}</button>`).join("");
 $("#foot").innerHTML="<b>CableKPI</b> — "+esc(t("foot"))+"<br><br>500 MAD · 3 000 MAD · "+esc(t("trial"));
-$("#stickyTrial").textContent=t("trial");$("#stickyPrice").textContent=t("pricing");
+$("#stickyTrial").textContent=t("trial");$("#stickyAccount").textContent=a("account");
 document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr"}
 function homeHTML(){return `<div class="hero"><div class="wrap"><span class="pill">OEE/TRS · FTQ · PPM</span><h1>${t("heroT")}</h1><p>${t("heroP")}</p>
-<div class="cta-row"><button class="btn btn-amber" onclick="startTrial()">${t("trial")}</button><button class="btn btn-ghost" onclick="go('app')">${t("seeApp")}</button></div>
+<div class="cta-row"><button class="btn btn-amber" onclick="startTrial()">${t("trial")}</button><button class="btn btn-ghost" onclick="go('app')">${t("seeApp")}</button><button class="btn btn-teal" onclick="go('account')">${a("account")}</button></div>
 <div class="kpis"><div class="kpi"><b>12</b><span>${t("h1")}</span></div><div class="kpi"><b>7</b><span>${t("h2")}</span></div><div class="kpi"><b>500</b><span>${t("h3")}</span></div><div class="kpi"><b>0</b><span>${t("h4")}</span></div></div></div></div>
 <section><div class="wrap"><h2>${t("whyT")}</h2><p class="sub">${t("whyP")}</p><div class="grid">
 ${[["💰","w1"],["📱","w2"],["📈","w3"],["📄","w4"]].map(([i,k])=>`<div class="card"><div class="ico">${i}</div><h3>${t(k+"t")}</h3><p>${t(k+"p")}</p></div>`).join("")}</div>
@@ -212,7 +237,7 @@ ${orderMsg?`<div class="notice n-ok">${orderMsg}</div>`:""}
 <div><label>${t("plan")}</label><select id="o_plan">${["Individuels 500 MAD","Individuels 5000 MAD","Entreprises 3000 MAD","Entreprises 30000 MAD"].map(p=>`<option ${p===planSel?"selected":""}>${p}</option>`).join("")}</select></div></div>
 <button class="btn btn-amber" style="width:100%;margin-top:16px">${t("sendOrder")}</button>
 <p style="color:var(--mut);font-size:.9rem">${t("trialNote")}</p></form></div></section>`}
-function render(){nav();$("#app").innerHTML=view==="home"?homeHTML():view==="dept"?deptHTML():view==="pricing"?pricingHTML():view==="app"?appHTML():orderHTML();if(view==="home")roi();if(view==="dept")deptKpi()}
+function render(){nav();$("#app").innerHTML=view==="home"?homeHTML():view==="dept"?deptHTML():view==="pricing"?pricingHTML():view==="app"?appHTML():view==="account"?accountHTML():orderHTML();if(view==="home")roi();if(view==="dept")deptKpi();if(view==="order"&&DB.account){const n=$("#o_name"),e=$("#o_email"),c=$("#o_company");if(n&&!n.value)n.value=DB.account.name||"";if(e&&!e.value)e.value=DB.account.email||"";if(c&&!c.value)c.value=DB.account.company||""}}
 
 // --- Competitor-inspired improvements (original implementation) ---
 function alertsHTML(w){const a=agg(w.entries);if(!a)return"";const al=[];const tgt=w.targetOEE||70;
