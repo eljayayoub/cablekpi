@@ -86,9 +86,10 @@ function setLang(l){lang=l;localStorage.setItem("ck_lang",l);render()}
 function go(v){view=v;msg="";render();window.scrollTo({top:0,behavior:"smooth"})}
 function kpi(e){const run=Math.max(e.planned-e.down,0);const A=e.planned?run/e.planned:0;const P=e.ideal&&run?Math.min(e.total/(e.ideal*run/60),1.2):0;const Q=e.total?e.good/e.total:0;
 return{A:A*100,P:P*100,Q:Q*100,OEE:A*Math.min(P,1)*Q*100,FTQ:e.total?Math.max(e.good-e.rework,0)/e.total*100:0,PPM:e.total?e.defects/e.total*1e6:0,scrap:e.total?e.scrap/e.total*100:0,cad:run?e.total/(run/60):0}}
-function agg(list){if(!list.length)return null;const S=list.reduce((a,e)=>{a.planned+=e.planned;a.run+=Math.max(e.planned-e.down,0);a.total+=e.total;a.good+=e.good;a.defects+=e.defects;a.rework+=e.rework;a.scrap+=e.scrap;a.idealQty+=e.ideal*Math.max(e.planned-e.down,0)/60;return a},{planned:0,run:0,total:0,good:0,defects:0,rework:0,scrap:0,idealQty:0});
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+function agg(list){if(!Array.isArray(list)||!list.length)return null;const S=list.reduce((a,e)=>{const planned=num(e&&e.planned),down=num(e&&e.down),run=Math.max(planned-down,0);a.planned+=planned;a.down+=down;a.run+=run;a.total+=num(e&&e.total);a.good+=num(e&&e.good);a.defects+=num(e&&e.defects);a.rework+=num(e&&e.rework);a.scrap+=num(e&&e.scrap);a.idealQty+=num(e&&e.ideal)*run/60;return a},{planned:0,down:0,run:0,total:0,good:0,defects:0,rework:0,scrap:0,idealQty:0});
 const A=S.planned?S.run/S.planned*100:0,P=S.idealQty?Math.min(S.total/S.idealQty,1)*100:0,Q=S.total?S.good/S.total*100:0;
-return{A,P,Q,OEE:A/100*P/100*Q,FTQ:S.total?Math.max(S.good-S.rework,0)/S.total*100:0,PPM:S.total?S.defects/S.total*1e6:0,scrap:S.total?S.scrap/S.total*100:0,cad:S.run?S.total/(S.run/60):0}}
+return{...S,scrapQty:S.scrap,A,P,Q,OEE:A/100*P/100*Q,FTQ:S.total?Math.max(S.good-S.rework,0)/S.total*100:0,PPM:S.total?S.defects/S.total*1e6:0,scrap:S.total?S.scrap/S.total*100:0,cad:S.run?S.total/(S.run/60):0}}
 function trialDays(){if(!DB.trialStart)return null;const d=7-Math.floor((Date.now()-DB.trialStart)/864e5);return Math.max(d,0)}
 function startTrial(){if(!DB.trialStart){DB.trialStart=Date.now();save()}go("app")}
 function createWs(ev){ev.preventDefault();const name=$("#wsName").value.trim();if(!name){msg=t("wsReq");render();return}
@@ -227,7 +228,7 @@ function scoreboardHTML(w){const a=agg(w.entries);if(!a)return"";const today=new
 const te=w.entries.filter(e=>e.date===today);const ta=agg(te.length?te:w.entries.slice(0,1));
 const target=ta?Math.round(ta.idealQty):0;
 return `<div class="card" style="margin-top:16px;background:var(--navy);color:#fff"><h3>📺 Scoreboard atelier — ${esc(w.name)} ${w.project?"· "+esc(w.project):""}</h3>
-<div class="dash"><div class="dcard"><span>Bonnes pièces</span><b>${ta?ta.good:0}</b></div><div class="dcard"><span>Objectif (cadence idéale)</span><b>${target}</b></div><div class="dcard"><span>OEE</span><b>${ta?fmt(ta.OEE):"—"}%</b></div><div class="dcard"><span>Arrêts (min)</span><b>${te.reduce((x,e)=>x+e.down,0)}</b></div></div>
+<div class="dash"><div class="dcard"><span>Bonnes pièces</span><b>${ta?fmt(ta.good,0):0}</b></div><div class="dcard"><span>Objectif (cadence idéale)</span><b>${fmt(target,0)}</b></div><div class="dcard"><span>OEE</span><b>${ta?fmt(ta.OEE):"—"}%</b></div><div class="dcard"><span>Arrêts (min)</span><b>${fmt(te.reduce((x,e)=>x+num(e&&e.down),0),0)}</b></div></div>
 <p><small>Affichez cet écran sur une TV/tablette de l'atelier. Données saisies manuellement — pas de capteurs.</small></p></div>`}
 function checklistHTML(w){const items=["Démarrage ligne vérifié","Première pièce contrôlée (FTQ)","Outillage / sertissage calibré","Matière et lot OF confirmés","Zone 5S propre","Fin de poste : quantités saisies"];
 w.checks=w.checks||{};const today=new Date().toISOString().slice(0,10);
