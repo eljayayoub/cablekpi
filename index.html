@@ -206,9 +206,9 @@ const ref="CK-"+localToday().replace(/-/g,"")+"-"+Math.random().toString(36).sli
 const o={ref,name:name.slice(0,80),company:$("#o_company").value.trim().slice(0,80),email,phone,plan,at:new Date().toISOString()};
 DB.orders.push(o);save();
 const body=encodeURIComponent("Commande CableKPI "+ref+"\nNom: "+o.name+"\nEntreprise: "+o.company+"\nEmail: "+o.email+"\nTéléphone: "+o.phone+"\nPlan: "+o.plan+"\nPrix: sans TVA ajoutée (500 MAD Individuels / 3 000 MAD Entreprises par mois).");
-orderMsg=t("orderOk")+" <b>"+esc(ref)+"</b><br>"+t("orderNext")+'<br><a class="btn btn-teal" style="margin-top:10px" href="mailto:eljayayoub11@gmail.com?subject='+encodeURIComponent("Commande CableKPI "+ref)+"&body="+body+'">'+t("sendMail")+"</a>";
+orderMsg=t("orderOk")+" <b>"+esc(ref)+"</b><br>"+t("orderNext")+'<br><a class="btn btn-teal" style="margin-top:10px" href="mailto:cablekpi.ma@gmail.com?subject='+encodeURIComponent("Commande CableKPI "+ref)+"&body="+body+'">'+t("sendMail")+"</a>";
 render();submitting=false;
-window.location.href="mailto:eljayayoub11@gmail.com?subject="+encodeURIComponent("Commande CableKPI "+ref)+"&body="+body}
+window.location.href="mailto:cablekpi.ma@gmail.com?subject="+encodeURIComponent("Commande CableKPI "+ref)+"&body="+body}
 
 function backupJSON(){DB.lastBackup=Date.now();save();
 const payload={app:"CableKPI",version:2,exportedAt:new Date().toISOString(),note:"Sauvegarde locale CableKPI — conservez ce fichier en lieu sûr. / Local backup — keep safe. / نسخة احتياطية محلية — احتفظ بها في مكان آمن.",db:DB};
@@ -248,7 +248,7 @@ DB.account={name:name.slice(0,80),email,company:company.slice(0,80),at:(DB.accou
 function accountLogout(){DB.account=null;save();go("home")}
 function accountHTML(){const ac=DB.account;const td=trialDays();
 const head=`<section><div class="wrap"><h2>${a("account")}</h2><p class="sub">${a("sub")}</p>${msg?`<div class="notice n-ok">${esc(msg)}</div>`:""}`;
-const contact=`<div class="card" style="margin-top:16px"><h3>📧 ${a("contact")}</h3><p><a href="mailto:eljayayoub11@gmail.com"><b>eljayayoub11@gmail.com</b></a> · CableKPI — Kénitra, Maroc</p><p>${a("note")}</p></div>`;
+const contact=`<div class="card" style="margin-top:16px"><h3>📧 ${a("contact")}</h3><p><a href="mailto:cablekpi.ma@gmail.com"><b>cablekpi.ma@gmail.com</b></a> · CableKPI — Kénitra, Maroc</p><p>${a("note")}</p></div>`;
 if(!ac)return head+`<div class="card acctcard" style="max-width:560px"><h3>${a("login")}</h3>
 <form onsubmit="accountLogin(event)"><label for="ac_name">${a("name")} *</label><input id="ac_name" autocomplete="name" required>
 <label for="ac_email">${a("email")} *</label><input id="ac_email" type="email" autocomplete="email" placeholder="vous@entreprise.ma" required>
@@ -265,7 +265,7 @@ return head+`<div class="card acctcard"><h3>${a("hello")} ${esc(ac.name)}${ac.co
 function nav(){const items=[["home",t("home")],["dept",t("dept")],["pricing",t("pricing")],["app",t("app")],["order",t("order")],["help",u("help")],["account",a("account")]];
 $("#mainnav").innerHTML=items.map(([v,l])=>`<button type="button" class="${view===v?"on":""}${v==="account"?" acct":""}" ${view===v?'aria-current="page"':""} onclick="go('${v}')">${l}</button>`).join("");
 $("#langbar").innerHTML=[["ar","العربية"],["fr","FR"],["en","EN"]].map(([l,n])=>`<button type="button" class="${lang===l?"on":""}" ${lang===l?'aria-current="true"':""} aria-label="${n}" onclick="setLang('${l}')">${n}</button>`).join("");
-$("#foot").innerHTML="<b>CableKPI</b> — "+esc(t("foot"))+"<br><br>500 MAD · 3 000 MAD · "+esc(t("trial"))+' · <button type="button" class="btn btn-ghost" style="min-height:44px;padding:8px 14px" onclick="go(\'help\')">'+u("help")+'</button> · <a href="mailto:eljayayoub11@gmail.com" style="color:#fff">eljayayoub11@gmail.com</a>';
+$("#foot").innerHTML="<b>CableKPI</b> — "+esc(t("foot"))+"<br><br>500 MAD · 3 000 MAD · "+esc(t("trial"))+' · <button type="button" class="btn btn-ghost" style="min-height:44px;padding:8px 14px" onclick="go(\'help\')">'+u("help")+'</button> · <a href="mailto:cablekpi.ma@gmail.com" style="color:#fff">cablekpi.ma@gmail.com</a>';
 $("#stickyTrial").textContent=t("trial");$("#stickyAccount").textContent=a("account");
 const sk=$("#skipLink");if(sk)sk.textContent=u("skip");
 document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
@@ -279,7 +279,7 @@ ${[["💰","w1"],["📱","w2"],["📈","w3"],["📄","w4"]].map(([i,k])=>`<div c
 <div><label>${t("roiDown")}</label><input id="roiH" type="number" value="40" min="0" oninput="roi()"></div>
 <div><label>${t("roiCost")}</label><input id="roiC" type="number" value="1500" min="0" oninput="roi()"></div></div>
 <p style="font-size:1.25rem"><b>${t("roiRes")} <span id="roiOut" style="color:var(--red)">60 000 MAD</span></b></p></div>
-${compareHTML()}<div class="card" style="margin-top:16px"><h3>FAQ</h3><p><b>?</b> ${t("trialNote")}</p><p>📧 <a href="mailto:eljayayoub11@gmail.com"><b>eljayayoub11@gmail.com</b></a> · CableKPI — Kénitra, Maroc</p><p><b>500 / 3 000 MAD</b> · OEE/TRS · FTQ · PPM · CSV · PDF</p><p>🔒 ${t("appP")}</p></div>
+${compareHTML()}<div class="card" style="margin-top:16px"><h3>FAQ</h3><p><b>?</b> ${t("trialNote")}</p><p>📧 <a href="mailto:cablekpi.ma@gmail.com"><b>cablekpi.ma@gmail.com</b></a> · CableKPI — Kénitra, Maroc</p><p><b>500 / 3 000 MAD</b> · OEE/TRS · FTQ · PPM · CSV · PDF</p><p>🔒 ${t("appP")}</p></div>
 </div></section>`}
 function deptHTML(){return `<section><div class="wrap"><h2>${t("deptT")}</h2><p class="sub">${t("deptP")}</p><div class="grid">
 ${DEPT.map(([i,n,d,tags])=>`<div class="card"><div class="ico">${i}</div><h3>${esc(n[lang])}</h3><p>${esc(d[lang])}</p>${tags.map(x=>`<span class="tag">${x}</span>`).join("")}</div>`).join("")}
@@ -404,7 +404,7 @@ return [head,
 `FTQ: ${fmt(a.FTQ)}% · PPM: ${fmt(a.PPM,0)} · ${t("scrapR")}: ${fmt(a.scrap,2)}% · ${t("cadence")}: ${fmt(a.cad,0)}/h`,
 `${t("down")}: ${fmt(a.down,0)} min / ${t("planned")}: ${fmt(a.planned,0)} min${top?" · Top: "+top[0]+" ("+fmt(top[1],0)+" min)":""}`,
 u("formulaLine"),
-"CableKPI · 500 MAD (Individuels) / 3 000 MAD (Entreprises) par mois, sans TVA ajoutée · eljayayoub11@gmail.com"].join("\n")}
+"CableKPI · 500 MAD (Individuels) / 3 000 MAD (Entreprises) par mois, sans TVA ajoutée · cablekpi.ma@gmail.com"].join("\n")}
 function downloadReport(period){const w=ws();if(!w)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([reportText(w,period)],{type:"text/plain"}));a.download="cablekpi-rapport-"+period+"-"+w.name.replace(/\W+/g,"-")+".txt";a.click();URL.revokeObjectURL(a.href)}
 function emailReport(period){const w=ws();if(!w)return;const to=w.reportEmail||"";location.href="mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent("CableKPI rapport "+period+" — "+w.name)+"&body="+encodeURIComponent(reportText(w,period))}
 function workspacePlusHTML(w){return `<div class="card" style="margin-top:16px"><h3>🏭 Mon espace personnalisé</h3><div class="formgrid">
@@ -439,7 +439,7 @@ vDate:"date manquante ou invalide",vFuture:"la date ne peut pas être dans le fu
 onboardT:"🚀 Pour démarrer",onboardDone:"✓ Configuration terminée — pensez à la sauvegarde JSON chaque semaine.",next:"Étape suivante :",dismiss:"Masquer",showGuide:"Afficher le guide de démarrage",
 defT:"Définitions de saisie",faqT:"Questions fréquentes",contactT:"Contact",
 faq1q:"Mes données sont-elles sur un serveur ?",faq1a:"Non, dans cette version elles restent dans ce navigateur (voir l'avertissement ci-dessus). La sauvegarde JSON est votre assurance : exportez-la régulièrement, et restaurez-la sur n'importe quel appareil.",
-faq2q:"Comment payer et activer ?",faq2a:"Commandez depuis l'onglet Commander : vous recevez une référence, puis le RIB en privé par e-mail (jamais affiché publiquement). Payez par virement, envoyez le reçu à eljayayoub11@gmail.com : activation immédiate dès rapprochement. Prix : 500 MAD/mois Individuels, 3 000 MAD/mois Entreprises, sans TVA ajoutée. Essai gratuit 7 jours sans paiement pour démarrer.",
+faq2q:"Comment payer et activer ?",faq2a:"Commandez depuis l'onglet Commander : vous recevez une référence, puis le RIB en privé par e-mail (jamais affiché publiquement). Payez par virement, envoyez le reçu à cablekpi.ma@gmail.com : activation immédiate dès rapprochement. Prix : 500 MAD/mois Individuels, 3 000 MAD/mois Entreprises, sans TVA ajoutée. Essai gratuit 7 jours sans paiement pour démarrer.",
 faq3q:"Pourquoi mon OEE dépasse-t-il parfois 100% en performance ?",faq3a:"Si la quantité dépasse la cadence idéale, la performance brute dépasse 100% : CableKPI la plafonne à 100% dans l'OEE (règle standard) et vous signale qu'il faut peut-être relever la cadence idéale de la ligne.",
 faq4q:"Défauts, retouches, rebut : quelle différence ?",faq4a:"Défauts = pièces non conformes détectées (PPM). Retouches = pièces reprises puis rendues conformes (elles pénalisent le FTQ, pas la qualité finale). Rebut = pièces jetées définitivement. Bonnes = pièces conformes livrables. Gardez une règle unique dans toute l'usine."},
 en:{help:"❓ Help",skip:"Skip to content",helpT:"CableKPI Help",helpP:"Everything to get started, enter data correctly, understand the KPIs and never lose your data.",
@@ -455,7 +455,7 @@ vDate:"missing or invalid date",vFuture:"date cannot be in the future",vLine:"ch
 onboardT:"🚀 Getting started",onboardDone:"✓ Setup complete — remember the weekly JSON backup.",next:"Next step:",dismiss:"Hide",showGuide:"Show getting-started guide",
 defT:"Entry definitions",faqT:"Frequently asked questions",contactT:"Contact",
 faq1q:"Is my data on a server?",faq1a:"No — in this version it stays in this browser (see warning above). The JSON backup is your insurance: export it regularly and restore it on any device.",
-faq2q:"How do I pay and activate?",faq2a:"Order from the Order tab: you get a reference, then bank details (RIB) privately by email (never shown publicly). Pay by transfer, send the receipt to eljayayoub11@gmail.com: immediate activation once matched. Prices: 500 MAD/month Individuals, 3,000 MAD/month Companies, no VAT added. Free 7-day trial, no payment to start.",
+faq2q:"How do I pay and activate?",faq2a:"Order from the Order tab: you get a reference, then bank details (RIB) privately by email (never shown publicly). Pay by transfer, send the receipt to cablekpi.ma@gmail.com: immediate activation once matched. Prices: 500 MAD/month Individuals, 3,000 MAD/month Companies, no VAT added. Free 7-day trial, no payment to start.",
 faq3q:"Why can performance exceed 100%?",faq3a:"If quantity beats the ideal rate, raw performance exceeds 100%: CableKPI caps it at 100% inside OEE (standard rule) and hints the line's ideal rate may need raising.",
 faq4q:"Defects, rework, scrap: what's the difference?",faq4a:"Defects = non-conforming pieces detected (PPM). Rework = pieces fixed then conforming (they hurt FTQ, not final quality). Scrap = pieces thrown away for good. Good = shippable conforming pieces. Keep one rule plant-wide."},
 ar:{help:"❓ مساعدة",skip:"مشي للمحتوى",helpT:"مساعدة CableKPI",helpP:"كلشي باش تبدا، تدخّل المعطيات صحيحة، تفهم المؤشرات، وما تضيّعش المعطيات ديالك أبداً.",
@@ -471,7 +471,7 @@ vDate:"التاريخ ناقص أو غير صالح",vFuture:"التاريخ م�
 onboardT:"🚀 باش تبدا",onboardDone:"✓ سالات الإعدادات — ما تنساش نسخة JSON كل أسبوع.",next:"الخطوة الجاية:",dismiss:"خبّي",showGuide:"بيّن دليل البداية",
 defT:"تعريفات الإدخال",faqT:"أسئلة كتتعاود",contactT:"تواصل",
 faq1q:"واش المعطيات ديالي في خادم؟",faq1a:"لا — في هاد النسخة كتبقى في هاد المتصفح (شوف التحذير الفوق). نسخة JSON هي التأمين ديالك: صدّرها بانتظام واسترجعها في أي جهاز.",
-faq2q:"كيفاش نخلّص ونفعّل؟",faq2a:"اطلب من تبويب اطلب: غادي تاخد مرجع، ثم الـRIB في الخاص بالإيميل (ما كيبانش علناً أبداً). خلّص بالتحويل وصيفط الوصل لـ eljayayoub11@gmail.com: التفعيل فوري بعد المطابقة. الأسعار: 500 درهم/شهر أفراد، 3000 درهم/شهر شركات، بلا TVA مضافة. تجربة مجانية 7 أيام بلا أداء للبداية.",
+faq2q:"كيفاش نخلّص ونفعّل؟",faq2a:"اطلب من تبويب اطلب: غادي تاخد مرجع، ثم الـRIB في الخاص بالإيميل (ما كيبانش علناً أبداً). خلّص بالتحويل وصيفط الوصل لـ cablekpi.ma@gmail.com: التفعيل فوري بعد المطابقة. الأسعار: 500 درهم/شهر أفراد، 3000 درهم/شهر شركات، بلا TVA مضافة. تجربة مجانية 7 أيام بلا أداء للبداية.",
 faq3q:"علاش الأداء كيفوت 100% أحياناً؟",faq3a:"إلا الكمية فاتت الإيقاع المثالي، الأداء الخام كيفوت 100%: CableKPI كيسقّفو في 100% داخل OEE (قاعدة معيارية) وكيشير بلي الإيقاع المثالي للخط خاصو يطلع.",
 faq4q:"العيوب، الإصلاحات، الخردة: شنو الفرق؟",faq4a:"العيوب = قطع غير مطابقة مكتشفة (PPM). الإصلاحات = قطع تصلّحات وولّات مطابقة (كتضر FTQ ماشي الجودة النهائية). الخردة = قطع ترمات نهائياً. الصالحة = قطع مطابقة جاهزة للتسليم. خلّي قاعدة وحدة في المصنع كامل."}};
 const u=k=>(U[lang]||U.fr)[k]||U.fr[k]||k;
@@ -606,7 +606,7 @@ function helpHTML(){const w=ws();
  ${backupHTML()}
  <div class="card" style="margin-top:16px"><h3>${u("faqT")}</h3>
  ${[1,2,3,4].map(i=>`<details><summary>${u("faq"+i+"q")}</summary><p>${u("faq"+i+"a")}</p></details>`).join("")}
- <h3>${u("contactT")}</h3><p>📧 <a href="mailto:eljayayoub11@gmail.com"><b>eljayayoub11@gmail.com</b></a> · CableKPI — Kénitra, Maroc<br><b>500 MAD</b> (${t("plan1")}) · <b>3 000 MAD</b> (${t("plan2")}) · ${t("trial")}</p></div>
+ <h3>${u("contactT")}</h3><p>📧 <a href="mailto:cablekpi.ma@gmail.com"><b>cablekpi.ma@gmail.com</b></a> · CableKPI — Kénitra, Maroc<br><b>500 MAD</b> (${t("plan1")}) · <b>3 000 MAD</b> (${t("plan2")}) · ${t("trial")}</p></div>
  </div></section>`}
 
 render();
