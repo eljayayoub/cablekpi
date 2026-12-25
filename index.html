@@ -47,9 +47,64 @@ footer{background:var(--navy);color:#bcd2e4;padding:36px 0 90px}footer b{color:#
 .stickycta{position:fixed;bottom:0;inset-inline:0;z-index:60;background:#fffffff2;border-top:1px solid var(--line);padding:10px 14px;display:none;gap:10px}.stickycta .btn{flex:1}
 @media(max-width:760px){.stickycta{display:flex}.nav nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.hero{padding:36px 0}section{padding:32px 0}}
 @media print{header,.stickycta,.no-print,footer{display:none!important}body{background:#fff}}
+:root{--mut:#46586a}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:99;background:var(--amber);color:#201300;font-weight:800;padding:12px 18px;border-radius:0 0 12px 12px;transition:top .2s}
+.skip:focus{top:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.help{color:var(--mut);font-size:.85rem;margin:4px 0 0}
+.err{color:var(--red);font-weight:700}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--red);background:#fef2f2}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:#fff}
+details summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.progress{height:12px;background:#e8e2d4;border-radius:99px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));transition:width .3s}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.step{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.step.done{border-color:var(--teal);background:#0fb5a812}
+.step b{display:block}
+.formula{background:#0a1a2f;color:#e6f0f8;border-radius:12px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+pre.report{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;line-height:1.6}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.filters>div{display:flex;flex-direction:column}
+.filters label{margin:0 0 3px;font-size:.78rem}
+.filters input,.filters select{width:auto;min-height:46px}
+.tag{color:#05665e}
+label.btn:focus-within{outline:3px solid var(--amber);outline-offset:2px}
+.tblwrap{-webkit-overflow-scrolling:touch}
+th:first-child,td:first-child{position:sticky;inset-inline-start:0;background:#fff}
+th:first-child{background:var(--navy)}
+caption{text-align:start;font-weight:800;padding:10px}
+@media(max-width:640px){
+ .dash{grid-template-columns:1fr 1fr}.dcard{padding:14px}.dcard b{font-size:1.45rem}
+ .formgrid{grid-template-columns:1fr}.filters>div{flex:1 1 46%}.filters input,.filters select{width:100%}
+ .appbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+ .appbar button{flex:none}.cta-row .btn{flex:1 1 100%}
+ .stickycta{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ table{font-size:.82rem}th,td{padding:8px 7px}
+ .amount{font-size:1.9rem}.card{padding:16px}.wrap{padding:0 12px}
+ .stepper input{text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.btn:active{transform:none}}
+@page{margin:14mm}
+@media print{
+ header,footer,.stickycta,.no-print,.appbar,.filters,.cta-row,form,.skip{display:none!important}
+ body{background:#fff;color:#000;font-size:11pt}
+ .wrap{max-width:none;padding:0}section{padding:0}
+ .card,.dcard{box-shadow:none;border:1px solid #999;break-inside:avoid;background:#fff!important;color:#000!important}
+ .dcard span{color:#333}.dcard .bar{display:none}
+ table{font-size:9.5pt}th{background:#eee!important;color:#000}
+ th:first-child,td:first-child{position:static}
+ a{color:#000;text-decoration:none}
+ body.printing-report main>*{display:none!important}
+ body.printing-report #reportCard{display:block!important;border:0}
+ body.printing-report #reportCard .no-print{display:none!important}
+}
+
 </style></head><body>
-<header><div class="wrap nav"><div class="logo">Cable<b>KPI</b><span>.</span></div><nav id="mainnav"></nav><div class="lang" id="langbar"></div></div></header>
-<main id="app"></main>
+<a class="skip" href="#app" id="skipLink">Aller au contenu / Skip to content</a>
+<header><div class="wrap nav"><div class="logo">Cable<b>KPI</b><span>.</span></div><nav id="mainnav" aria-label="Navigation principale"></nav><div class="lang" id="langbar" role="group" aria-label="Langue / Language / اللغة"></div></div></header>
+<main id="app" tabindex="-1"></main><div id="live" class="sr-only" role="status" aria-live="polite"></div>
 <footer><div class="wrap" id="foot"></div></footer>
 <div class="stickycta no-print"><button class="btn btn-amber" onclick="go('app')" id="stickyTrial"></button><button class="btn btn-navy" onclick="go('account')" id="stickyAccount"></button></div>
 <script>
@@ -75,16 +130,15 @@ const DEPT=[
 ["💻",{fr:"IT",en:"IT",ar:"المعلوميات"},{fr:"Accès, rôles, audit, exports",en:"Access, roles, audit, exports",ar:"الولوج، الأدوار، التدقيق، التصدير"},["Uptime"]],
 ["📊",{fr:"Direction",en:"Management",ar:"الإدارة"},{fr:"SQCDP, coût de non-qualité, benchmark",en:"SQCDP, cost of non-quality, benchmark",ar:"SQCDP، كلفة عدم الجودة، المقارنة"},["SQCDP"]]];
 let lang=localStorage.getItem("ck_lang")||"fr"; if(!T[lang])lang="fr";
-let view="home", annual=false, appTab="dash", msg="", orderMsg="", planSel="Entreprises 3000 MAD", fLine="", fShift="", fFrom="", fTo="";
+let view="home", annual=false, appTab="dash", msg="", orderMsg="", planSel="Entreprises 3000 MAD /mois", fLine="", fShift="", fFrom="", fTo="", fSearch="", fReason="", fSort="new", showN=50, reportPeriod="month", editingId=null, lastSubmitHash="", lastSubmitAt=0, submitting=false;
 let DB; try{DB=JSON.parse(localStorage.getItem("ck_db")||"null")}catch(e){DB=null}
-if(!DB||!Array.isArray(DB.ws))DB={ws:[],active:null,trialStart:null,orders:[]};
-if(!Array.isArray(DB.orders))DB.orders=[]; if(DB.account===undefined)DB.account=null;
-const save=()=>localStorage.setItem("ck_db",JSON.stringify(DB));
+DB=normalizeDB(DB);
+function save(){try{localStorage.setItem("ck_db",JSON.stringify(DB));return true}catch(e){msg="⚠ Stockage plein / Storage full / التخزين عامر — exportez une sauvegarde JSON puis supprimez d'anciennes saisies.";return false}}
 const t=k=>T[lang][k]||k;
 const ws=()=>DB.ws.find(w=>w.id===DB.active)||null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function setLang(l){lang=l;localStorage.setItem("ck_lang",l);render()}
-function go(v){view=v;msg="";render();window.scrollTo({top:0,behavior:"smooth"})}
+function go(v){view=v;msg="";render();window.scrollTo({top:0,behavior:"smooth"});const h=document.querySelector("#app h1,#app h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}}
 function kpi(e){const run=Math.max(e.planned-e.down,0);const A=e.planned?run/e.planned:0;const P=e.ideal&&run?Math.min(e.total/(e.ideal*run/60),1.2):0;const Q=e.total?e.good/e.total:0;
 return{A:A*100,P:P*100,Q:Q*100,OEE:A*Math.min(P,1)*Q*100,FTQ:e.total?Math.max(e.good-e.rework,0)/e.total*100:0,PPM:e.total?e.defects/e.total*1e6:0,scrap:e.total?e.scrap/e.total*100:0,cad:run?e.total/(run/60):0}}
 const num=v=>{const n=Number(v);return isFinite(n)?n:0};
@@ -93,38 +147,92 @@ const A=S.planned?S.run/S.planned*100:0,P=S.idealQty?Math.min(S.total/S.idealQty
 return{...S,scrapQty:S.scrap,A,P,Q,OEE:A/100*P/100*Q,FTQ:S.total?Math.max(S.good-S.rework,0)/S.total*100:0,PPM:S.total?S.defects/S.total*1e6:0,scrap:S.total?S.scrap/S.total*100:0,cad:S.run?S.total/(S.run/60):0}}
 function trialDays(){if(!DB.trialStart)return null;const d=7-Math.floor((Date.now()-DB.trialStart)/864e5);return Math.max(d,0)}
 function startTrial(){if(!DB.trialStart){DB.trialStart=Date.now();save()}go("app")}
+
 function createWs(ev){ev.preventDefault();const name=$("#wsName").value.trim();if(!name){msg=t("wsReq");render();return}
-const w={id:uid(),name,city:$("#wsCity").value.trim(),lines:[],entries:[],demo:false};DB.ws.push(w);DB.active=w.id;if(!DB.trialStart)DB.trialStart=Date.now();save();msg="✓ "+name;appTab="lines";render()}
+if(DB.ws.some(w=>w.name.trim().toLowerCase()===name.toLowerCase())&&!confirm(u("wsExists"))){return}
+const w={id:uid(),name:name.slice(0,80),city:$("#wsCity").value.trim().slice(0,60),lines:[],entries:[],demo:false,checks:{}};DB.ws.push(w);DB.active=w.id;if(!DB.trialStart)DB.trialStart=Date.now();save();msg="✓ "+name;appTab="lines";render()}
 function loadDemo(){let w=DB.ws.find(x=>x.demo);if(!w){w={id:uid(),name:"Usine Démo Câblage",city:"Kénitra",demo:true,lines:["Coupe","Assemblage","Test électrique","Emballage"],entries:[]};
 const reasons=["Panne machine","Attente matière","Changement série","Défaut qualité","Manque opérateur"];const today=new Date();
 for(let i=0;i<12;i++){const d=new Date(today-i*864e5).toISOString().slice(0,10);const total=820+((i*137)%420);const defects=6+((i*7)%22);const scrap=3+((i*3)%9);const rework=4+((i*5)%14);
 w.entries.push({id:uid()+i,date:d,shift:["A","B","C"][i%3],line:w.lines[i%4],planned:450,down:25+((i*23)%95),reason:reasons[i%5],ideal:180,total,good:total-defects-scrap,defects,rework,scrap,operator:"Équipe "+["A","B","C"][i%3],of:"OF-"+(2400+i)})}
 DB.ws.push(w)}DB.active=w.id;if(!DB.trialStart)DB.trialStart=Date.now();save();appTab="dash";msg=t("demoTag");render()}
-function addLine(ev){ev.preventDefault();const w=ws();if(!w){msg=t("selectWs");render();return}const n=$("#lineName").value.trim();if(!n){msg=t("lineReq");render();return}
-if(!w.lines.includes(n))w.lines.push(n);save();msg="✓ "+n;render()}
+
+function addLine(ev){ev.preventDefault();const w=ws();if(!w){msg=t("selectWs");render();return}const n=$("#lineName").value.trim().slice(0,60);if(!n){msg=t("lineReq");render();return}
+if(w.lines.some(l=>l.toLowerCase()===n.toLowerCase())){msg=u("lineExists");render();return}
+w.lines.push(n);save();msg="✓ "+n;render()}
+function renameLine(old){const w=ws();if(!w)return;const n=(prompt(u("rename")+" : "+old,old)||"").trim().slice(0,60);if(!n||n===old)return;
+if(w.lines.some(l=>l!==old&&l.toLowerCase()===n.toLowerCase())){msg=u("lineExists");render();return}
+w.lines=w.lines.map(l=>l===old?n:l);w.entries.forEach(e=>{if(e.line===old)e.line=n});if(fLine===old)fLine=n;save();msg="✓ "+n;render()}
+function delLine(name){const w=ws();if(!w)return;const n=w.entries.filter(e=>e.line===name).length;
+if(!confirm(t("del")+" « "+name+" » ?"+(n?" ("+n+" "+t("entries")+" — "+u("delLineKeep")+")":"")))return;
+w.lines=w.lines.filter(l=>l!==name);if(fLine===name)fLine="";save();render()}
 function step(id,d){const el=$("#"+id);el.value=Math.max(0,(+el.value||0)+d)}
+
 function addEntry(ev){ev.preventDefault();const w=ws();if(!w){msg=t("selectWs");render();return}
-const g=id=>$("#"+id).value;const e={id:uid(),date:g("f_date"),shift:g("f_shift"),line:g("f_line"),planned:+g("f_planned")||0,down:+g("f_down")||0,reason:g("f_reason"),ideal:+g("f_ideal")||0,total:+g("f_total")||0,good:+g("f_good")||0,defects:+g("f_defects")||0,rework:+g("f_rework")||0,scrap:+g("f_scrap")||0,operator:g("f_operator"),of:g("f_of")};
-if(trialDays()===0){msg="⏳ "+t("trialOn")+" 0 — "+t("order");appTab="dash";render();return}
-if(!(e.total>0&&e.good<=e.total&&e.planned>0&&e.down>=0&&e.down<=e.planned&&e.defects<=e.total&&e.rework<=e.total&&e.scrap<=e.total&&e.good+e.scrap<=e.total&&e.good>=0&&e.defects>=0&&e.rework>=0&&e.scrap>=0&&e.ideal>0&&e.date&&w.lines.includes(e.line))){msg=t("entryReq");render();return}
-w.entries.unshift(e);save();msg=t("saved")+" OEE="+fmt(kpi(e).OEE)+"%";appTab="dash";render()}
+const g=id=>$("#"+id).value;
+const e={id:editingId||uid(),date:g("f_date"),shift:g("f_shift"),line:g("f_line"),planned:+g("f_planned"),down:+g("f_down"),reason:g("f_reason"),ideal:+g("f_ideal"),total:+g("f_total"),good:+g("f_good"),defects:+g("f_defects"),rework:+g("f_rework"),scrap:+g("f_scrap"),operator:g("f_operator").trim().slice(0,60),of:g("f_of").trim().slice(0,40)};
+const errs=validateEntry(e,w);
+if(errs.length){msg=u("fixFields")+" "+errs.join(" · ");render();const b=$("#entryErrors");if(b)b.textContent=errs.join(" · ");return}
+if(trialDays()===0&&!editingId){msg="⏳ "+t("trialOn")+" 0 — "+t("order");appTab="dash";render();return}
+const sig=entrySig(e),now=Date.now();
+if(!editingId&&sig===lastSubmitHash&&now-lastSubmitAt<5000){msg=u("duplicate");render();return}
+const dup=w.entries.find(x=>x.id!==e.id&&entrySig(x)===sig);
+if(dup){msg=u("duplicate");appTab="entries";render();return}
+const similar=w.entries.find(x=>x.id!==e.id&&x.date===e.date&&x.line===e.line&&x.shift===e.shift&&(!e.of||!x.of||x.of===e.of));
+if(similar&&!confirm(u("similar")))return;
+if(editingId){const i=w.entries.findIndex(x=>x.id===editingId);if(i>=0)w.entries[i]=e;editingId=null;msg=u("entryUpdated")+" OEE="+fmt(kpi(e).OEE)+"%";}
+else{w.entries.unshift(e);lastSubmitHash=sig;lastSubmitAt=now;msg=t("saved")+" OEE="+fmt(kpi(e).OEE)+"%";}
+save();appTab="dash";render()}
+function editEntry(id){const w=ws();if(!w)return;editingId=id;appTab="entry";msg="";render();window.scrollTo({top:0,behavior:"smooth"})}
+function cancelEdit(){editingId=null;appTab="entries";render()}
 function delEntry(id){if(!confirm(t('del')+' ?'))return;const w=ws();w.entries=w.entries.filter(e=>e.id!==id);save();render()}
 function delWs(id){if(!confirm(t('del')+' ?'))return;DB.ws=DB.ws.filter(w=>w.id!==id);if(DB.active===id)DB.active=DB.ws[0]?.id||null;save();render()}
-function exportCSV(){const w=ws();if(!w)return;const rows=[["date","shift","line","planned_min","down_min","reason","ideal_h","total","good","defects","rework","scrap","operator","OF","OEE%","FTQ%","PPM"]];
-w.entries.filter(e=>(!fLine||e.line===fLine)&&(!fShift||e.shift===fShift)&&(!fFrom||e.date>=fFrom)&&(!fTo||e.date<=fTo)).forEach(e=>{const k=kpi(e);rows.push([e.date,e.shift,e.line,e.planned,e.down,e.reason,e.ideal,e.total,e.good,e.defects,e.rework,e.scrap,e.operator,e.of,fmt(k.OEE,2),fmt(k.FTQ,2),Math.round(k.PPM)])});
+
+function exportCSV(){const w=ws();if(!w)return;const list=filteredEntries(w);
+const rows=[["date","shift","line","planned_min","down_min","reason","ideal_h","total","good","defects","rework","scrap","operator","OF","OEE%","FTQ%","PPM"]];
+list.forEach(e=>{const k=kpi(e);rows.push([e.date,e.shift,e.line,e.planned,e.down,e.reason,e.ideal,e.total,e.good,e.defects,e.rework,e.scrap,e.operator,e.of,fmt(k.OEE,2),fmt(k.FTQ,2),Math.round(k.PPM)])});
 const csv="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c??"").replace(/"/g,'""')+'"').join(";")).join("\n");
-const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="cablekpi-"+w.name.replace(/\W+/g,"-")+".csv";a.click();URL.revokeObjectURL(a.href)}
-function submitOrder(ev){ev.preventDefault();const name=$("#o_name").value.trim(),email=$("#o_email").value.trim();
-if(!name||!$('#o_phone').value.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){orderMsg=t("req");render();return}
-const ref="CK-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
-const o={ref,name,company:$("#o_company").value.trim(),email,phone:$("#o_phone").value.trim(),plan:$("#o_plan").value,at:new Date().toISOString()};
+downloadBlob(csv,"text/csv","cablekpi-"+w.name.replace(/\W+/g,"-")+"-"+localToday()+".csv");msg="⬇ CSV ("+list.length+" "+t("entries")+")";render()}
+
+function submitOrder(ev){ev.preventDefault();if(submitting)return;
+const name=$("#o_name").value.trim(),email=$("#o_email").value.trim(),phone=$("#o_phone").value.trim();
+if(name.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){orderMsg=t("req");render();return}
+if(!validPhone(phone)){orderMsg=u("phoneErr");render();return}
+const plan=$("#o_plan").value;
+const dup=DB.orders.find(o=>o.email.toLowerCase()===email.toLowerCase()&&o.plan===plan&&(o.at||"").slice(0,10)===localToday());
+if(dup&&!confirm(u("orderDup")+" "+dup.ref))return;
+submitting=true;
+const ref="CK-"+localToday().replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+const o={ref,name:name.slice(0,80),company:$("#o_company").value.trim().slice(0,80),email,phone,plan,at:new Date().toISOString()};
 DB.orders.push(o);save();
-const body=encodeURIComponent("Commande CableKPI "+ref+"\nNom: "+o.name+"\nEntreprise: "+o.company+"\nEmail: "+o.email+"\nTéléphone: "+o.phone+"\nPlan: "+o.plan);
-window.location.href="mailto:eljayayoub11@gmail.com?subject="+encodeURIComponent("Commande CableKPI "+ref)+"&body="+body;
-orderMsg=t("orderOk")+" <b>"+ref+"</b><br>"+t("orderNext")+'<br><a class="btn btn-teal" style="margin-top:10px" href="mailto:eljayayoub11@gmail.com?subject='+encodeURIComponent("Commande CableKPI "+ref)+"&body="+body+'">'+t("sendMail")+"</a>";
-render()}
-function backupJSON(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:"application/json"}));a.download="cablekpi-backup.json";a.click()}
-function importJSON(ev){const f=ev.target.files[0];if(!f)return;f.text().then(txt=>{try{const d=JSON.parse(txt);if(Array.isArray(d.ws)&&confirm('JSON ?')){d.ws.forEach(w=>{w.id=uid();w.lines=Array.isArray(w.lines)?w.lines:[];w.entries=Array.isArray(w.entries)?w.entries:[];w.entries.forEach(e=>e.id=uid())});d.active=d.ws[0]?.id||null;d.orders=Array.isArray(d.orders)?d.orders:[];DB=d;save();msg="✓ JSON";render()}}catch(e){msg="JSON ✕";render()}})}
+const body=encodeURIComponent("Commande CableKPI "+ref+"\nNom: "+o.name+"\nEntreprise: "+o.company+"\nEmail: "+o.email+"\nTéléphone: "+o.phone+"\nPlan: "+o.plan+"\nPrix: sans TVA ajoutée (500 MAD Individuels / 3 000 MAD Entreprises par mois).");
+orderMsg=t("orderOk")+" <b>"+esc(ref)+"</b><br>"+t("orderNext")+'<br><a class="btn btn-teal" style="margin-top:10px" href="mailto:eljayayoub11@gmail.com?subject='+encodeURIComponent("Commande CableKPI "+ref)+"&body="+body+'">'+t("sendMail")+"</a>";
+render();submitting=false;
+window.location.href="mailto:eljayayoub11@gmail.com?subject="+encodeURIComponent("Commande CableKPI "+ref)+"&body="+body}
+
+function backupJSON(){DB.lastBackup=Date.now();save();
+const payload={app:"CableKPI",version:2,exportedAt:new Date().toISOString(),note:"Sauvegarde locale CableKPI — conservez ce fichier en lieu sûr. / Local backup — keep safe. / نسخة احتياطية محلية — احتفظ بها في مكان آمن.",db:DB};
+downloadBlob(JSON.stringify(payload,null,2),"application/json","cablekpi-backup-"+localToday()+".json");
+msg="⬇ "+u("backupT")+" ✓";render()}
+function importJSON(ev,mode){const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f)return;
+if(f.size>5*1024*1024){msg=u("fileTooBig");render();return}
+f.text().then(txt=>{let d;try{d=JSON.parse(txt)}catch(e){msg=u("importErr");render();return}
+const raw=(d&&d.db&&Array.isArray(d.db.ws))?d.db:d;
+if(!raw||!Array.isArray(raw.ws)){msg=u("importErr");render();return}
+const clean=normalizeDB(raw);const nE=clean.ws.reduce((a,w)=>a+w.entries.length,0);
+if(mode==="merge"){
+ let addedW=0,addedE=0;
+ clean.ws.forEach(cw=>{const ex=DB.ws.find(w=>w.name.toLowerCase()===cw.name.toLowerCase()&&!!w.demo===!!cw.demo);
+  if(ex){cw.lines.forEach(l=>{if(!ex.lines.some(x=>x.toLowerCase()===l.toLowerCase()))ex.lines.push(l)});
+   const sigs=new Set(ex.entries.map(entrySig));
+   cw.entries.forEach(e=>{if(!sigs.has(entrySig(e))){e.id=uid();ex.entries.push(e);addedE++}});
+  }else{cw.id=uid();cw.entries.forEach(e=>e.id=uid());DB.ws.push(cw);addedW++;addedE+=cw.entries.length}});
+ clean.orders.forEach(o=>{if(!DB.orders.some(x=>x.ref===o.ref))DB.orders.push(o)});
+ if(!DB.account&&clean.account)DB.account=clean.account;
+ if(!DB.active&&DB.ws[0])DB.active=DB.ws[0].id;
+ DB=normalizeDB(DB);save();msg="✓ "+u("mergeOk")+" (+"+addedW+" "+t("ws")+", +"+addedE+" "+t("entries")+")";render();return}
+if(!confirm(u("importConfirm")+" "+clean.ws.length+" "+t("ws")+" · "+nE+" "+t("entries")+" · "+clean.orders.length+" "+a("myorders")))return;
+DB=clean;save();editingId=null;msg="✓ "+u("importOk");render()}).catch(()=>{msg=u("importErr");render()})}
 function deptKpi(){const g=id=>+($('#'+id)?.value||0);const el=$('#deptOut');if(!el)return;
 el.textContent='MTBF '+(g('d_stops')?fmt(g('d_run')/g('d_stops')):'—')+' h · MTTR '+(g('d_stops2')?fmt(g('d_rep')/g('d_stops2')):'—')+' h · Absence '+(g('d_tot')?fmt(g('d_abs')/g('d_tot')*100):'—')+'% · OTIF '+(g('d_ord')?fmt(g('d_ot')/g('d_ord')*100):'—')+'%'}
 function roi(){const h=+($("#roiH")?.value||0),c=+($("#roiC")?.value||0);const el=$("#roiOut");if(el)el.textContent=fmt(h*c,0)+" MAD"}
@@ -133,33 +241,37 @@ const ACCT={fr:{account:"👤 Mon compte",login:"Se connecter / Créer mon compt
 en:{account:"👤 My account",login:"Log in / Create my account",enter:"Enter my workspace →",hello:"Hello",myws:"My workspaces",myorders:"My orders",logout:"Log out",name:"Full name",company:"Company",email:"Email",note:"GitHub version: your account and data stay on this device (no password asked here). For the multi-device cloud workspace, order or start the trial — immediate activation after matched payment + receipt.",contact:"Contact CableKPI",noorder:"No orders on this device.",nows:"No workspace yet — create yours or load the demo.",trial:"Free 7-day trial",sub:"Subscription: 500 MAD (Individual) · 3,000 MAD (Companies), no VAT added."},
 ar:{account:"👤 حسابي",login:"تسجيل الدخول / إنشاء حسابي",enter:"دخول لمساحة العمل ديالي ←",hello:"مرحباً",myws:"مساحات العمل ديالي",myorders:"الطلبات ديالي",logout:"تسجيل الخروج",name:"الاسم الكامل",company:"الشركة",email:"الإيميل",note:"نسخة GitHub: الحساب والمعطيات كيبقاو في هاد الجهاز (بلا كلمة سر هنا). لمساحة cloud على جميع الأجهزة، اطلب أو بدا التجربة — التفعيل فوري بعد الأداء والوصل المطابقين.",contact:"تواصل مع CableKPI",noorder:"حتى طلب ما كاين في هاد الجهاز.",nows:"حتى مساحة ما كاينة — أنشئ ديالك أو حمّل العرض.",trial:"تجربة مجانية 7 أيام",sub:"الاشتراك: 500 درهم (أفراد) · 3000 درهم (شركات)، بلا TVA."}};
 const a=k=>(ACCT[lang]||ACCT.fr)[k]||k;
+
 function accountLogin(ev){ev.preventDefault();const name=$("#ac_name").value.trim(),email=$("#ac_email").value.trim(),company=$("#ac_company").value.trim();
-if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg=t("req");render();return}
-DB.account={name,email,company,at:new Date().toISOString()};save();msg="✓ "+a("hello")+" "+name;go("account")}
+if(name.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){msg=t("req");render();return}
+DB.account={name:name.slice(0,80),email,company:company.slice(0,80),at:(DB.account&&DB.account.email===email&&DB.account.at)||new Date().toISOString()};save();msg="✓ "+a("hello")+" "+name;go("account")}
 function accountLogout(){DB.account=null;save();go("home")}
 function accountHTML(){const ac=DB.account;const td=trialDays();
 const head=`<section><div class="wrap"><h2>${a("account")}</h2><p class="sub">${a("sub")}</p>${msg?`<div class="notice n-ok">${esc(msg)}</div>`:""}`;
 const contact=`<div class="card" style="margin-top:16px"><h3>📧 ${a("contact")}</h3><p><a href="mailto:eljayayoub11@gmail.com"><b>eljayayoub11@gmail.com</b></a> · CableKPI — Kénitra, Maroc</p><p>${a("note")}</p></div>`;
 if(!ac)return head+`<div class="card acctcard" style="max-width:560px"><h3>${a("login")}</h3>
-<form onsubmit="accountLogin(event)"><label>${a("name")} *</label><input id="ac_name" autocomplete="name" required>
-<label>${a("email")} *</label><input id="ac_email" type="email" autocomplete="email" placeholder="vous@entreprise.ma" required>
-<label>${a("company")}</label><input id="ac_company" autocomplete="organization">
+<form onsubmit="accountLogin(event)"><label for="ac_name">${a("name")} *</label><input id="ac_name" autocomplete="name" required>
+<label for="ac_email">${a("email")} *</label><input id="ac_email" type="email" autocomplete="email" placeholder="vous@entreprise.ma" required>
+<label for="ac_company">${a("company")}</label><input id="ac_company" autocomplete="organization">
 <button class="btn btn-amber" style="width:100%;margin-top:16px">${a("enter")}</button></form>
 <div class="cta-row"><button class="btn btn-teal" onclick="startTrial()">${a("trial")}</button><button class="btn btn-line" onclick="loadDemo();go('app')">Démo</button></div></div>${contact}</div></section>`;
 return head+`<div class="card acctcard"><h3>${a("hello")} ${esc(ac.name)}${ac.company?" — "+esc(ac.company):""}</h3>
 <p>📧 ${esc(ac.email)}${td!==null?" · ⏳ "+t("trialOn")+" "+td:""}</p>
 <div class="cta-row"><button class="btn btn-amber" onclick="go('app')">${a("enter")}</button><button class="btn btn-line" onclick="go('order')">${t("order")}</button><button class="btn btn-red" onclick="accountLogout()">${a("logout")}</button></div></div>
 <div class="card" style="margin-top:16px"><h3>${a("myws")}</h3>${DB.ws.length?DB.ws.map(w=>`<div class="wsitem"><span><b>${esc(w.name)}</b> ${w.city?"· "+esc(w.city):""} ${w.demo?"· DÉMO":""} · ${w.lines.length} ${t("lines")} · ${w.entries.length} ${t("entries")}</span><button class="btn ${DB.active===w.id?"btn-teal":"btn-line"}" onclick="DB.active='${w.id}';save();go('app')">${DB.active===w.id?t("active"):t("open")}</button></div>`).join(""):`<p>${a("nows")}</p>`}</div>
-<div class="card" style="margin-top:16px"><h3>${a("myorders")}</h3>${DB.orders.length?DB.orders.map(o=>`<p><b>${esc(o.ref)}</b> · ${esc(o.plan)} · ${esc(o.email)} · ${esc((o.at||"").slice(0,10))}</p>`).join(""):`<p>${a("noorder")}</p>`}</div>${contact}</div></section>`}
+<div class="card" style="margin-top:16px"><h3>${a("myorders")}</h3>${DB.orders.length?DB.orders.map(o=>`<p><b>${esc(o.ref)}</b> · ${esc(o.plan)} · ${esc(o.email)} · ${esc((o.at||"").slice(0,10))}</p>`).join(""):`<p>${a("noorder")}</p>`}</div>${backupHTML()}${backupHTML()}${contact}</div></section>`}
 
-function nav(){const items=[["home",t("home")],["dept",t("dept")],["pricing",t("pricing")],["app",t("app")],["order",t("order")],["account",a("account")]];
-$("#mainnav").innerHTML=items.map(([v,l])=>`<button class="${view===v?"on":""}${v==="account"?" acct":""}" onclick="go('${v}')">${l}</button>`).join("");
-$("#langbar").innerHTML=[["ar","العربية"],["fr","FR"],["en","EN"]].map(([l,n])=>`<button class="${lang===l?"on":""}" onclick="setLang('${l}')">${n}</button>`).join("");
-$("#foot").innerHTML="<b>CableKPI</b> — "+esc(t("foot"))+"<br><br>500 MAD · 3 000 MAD · "+esc(t("trial"));
+
+function nav(){const items=[["home",t("home")],["dept",t("dept")],["pricing",t("pricing")],["app",t("app")],["order",t("order")],["help",u("help")],["account",a("account")]];
+$("#mainnav").innerHTML=items.map(([v,l])=>`<button type="button" class="${view===v?"on":""}${v==="account"?" acct":""}" ${view===v?'aria-current="page"':""} onclick="go('${v}')">${l}</button>`).join("");
+$("#langbar").innerHTML=[["ar","العربية"],["fr","FR"],["en","EN"]].map(([l,n])=>`<button type="button" class="${lang===l?"on":""}" ${lang===l?'aria-current="true"':""} aria-label="${n}" onclick="setLang('${l}')">${n}</button>`).join("");
+$("#foot").innerHTML="<b>CableKPI</b> — "+esc(t("foot"))+"<br><br>500 MAD · 3 000 MAD · "+esc(t("trial"))+' · <button type="button" class="btn btn-ghost" style="min-height:44px;padding:8px 14px" onclick="go(\'help\')">'+u("help")+'</button> · <a href="mailto:eljayayoub11@gmail.com" style="color:#fff">eljayayoub11@gmail.com</a>';
 $("#stickyTrial").textContent=t("trial");$("#stickyAccount").textContent=a("account");
-document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr"}
+const sk=$("#skipLink");if(sk)sk.textContent=u("skip");
+document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+document.title="CableKPI — "+(view==="help"?u("help"):view==="app"?t("app"):view==="pricing"?t("pricing"):view==="dept"?t("dept"):view==="order"?t("order"):view==="account"?a("account"):"OEE/TRS · FTQ · PPM")}
 function homeHTML(){return `<div class="hero"><div class="wrap"><span class="pill">OEE/TRS · FTQ · PPM</span><h1>${t("heroT")}</h1><p>${t("heroP")}</p>
-<div class="cta-row"><button class="btn btn-amber" onclick="startTrial()">${t("trial")}</button><button class="btn btn-ghost" onclick="go('app')">${t("seeApp")}</button><button class="btn btn-teal" onclick="go('account')">${a("account")}</button></div>
+<div class="cta-row"><button class="btn btn-amber" onclick="startTrial()">${t("trial")}</button><button class="btn btn-ghost" onclick="go('app')">${t("seeApp")}</button><button class="btn btn-teal" onclick="go('account')">${a("account")}</button><button class="btn btn-ghost" onclick="go('help')">${u("help")}</button></div>
 <div class="kpis"><div class="kpi"><b>12</b><span>${t("h1")}</span></div><div class="kpi"><b>7</b><span>${t("h2")}</span></div><div class="kpi"><b>500</b><span>${t("h3")}</span></div><div class="kpi"><b>0</b><span>${t("h4")}</span></div></div></div></div>
 <section><div class="wrap"><h2>${t("whyT")}</h2><p class="sub">${t("whyP")}</p><div class="grid">
 ${[["💰","w1"],["📱","w2"],["📈","w3"],["📄","w4"]].map(([i,k])=>`<div class="card"><div class="ico">${i}</div><h3>${t(k+"t")}</h3><p>${t(k+"p")}</p></div>`).join("")}</div>
@@ -182,7 +294,7 @@ function pricingHTML(){const a1=annual?5000:500,a2=annual?30000:3000,per=annual?
 const card=(title,amt,list,hot,plan)=>`<div class="card price ${hot?"hot":""}">${hot?`<span class="badge">${t("popular")}</span>`:""}<h3>${title}</h3><div class="amount">${fmt(amt,0)} <small>${per}</small></div><ul>${list.map(x=>`<li>${x}</li>`).join("")}</ul><button class="btn ${hot?"btn-amber":"btn-navy"}" style="width:100%" onclick="planSel='${plan}';go('order')">${t("choose")}</button></div>`;
 return `<section><div class="wrap"><h2>${t("priceT")}</h2><p class="sub">${t("priceP")}</p>
 <div class="toggle"><button class="${!annual?"on":""}" onclick="annual=false;render()">${t("monthly")}</button><button class="${annual?"on":""}" onclick="annual=true;render()">${t("annual")}</button></div>
-<div class="price-grid">${card(t("plan1"),a1,T[lang].p1,false,"Individuels "+a1+" MAD")}${card(t("plan2"),a2,T[lang].p2,true,"Entreprises "+a2+" MAD")}</div>
+<div class="price-grid">${card(t("plan1"),a1,T[lang].p1,false,"Individuels "+a1+" MAD"+(annual?" /an":" /mois"))}${card(t("plan2"),a2,T[lang].p2,true,"Entreprises "+a2+" MAD"+(annual?" /an":" /mois"))}</div>
 <div class="notice n-info">${t("trialNote")}</div>
 <button class="btn btn-teal" onclick="startTrial()">${t("trialStart")}</button></div></section>`}
 function dashHTML(w){const a=agg(w.entries);if(!a)return `<div class="notice n-warn">${t("noData")}</div>`;
@@ -192,53 +304,71 @@ const bars=w.entries.slice(0,14).reverse().map(e=>{const k=kpi(e);return `<div s
 const pareto={};w.entries.forEach(e=>{if(e.down>0)pareto[e.reason||"—"]=(pareto[e.reason||"—"]||0)+e.down});
 const prow=Object.entries(pareto).sort((x,y)=>y[1]-x[1]).map(([r,m])=>`<tr><td>${esc(r)}</td><td><b>${m}</b></td><td><div style="height:12px;background:var(--amber);border-radius:6px;width:${m/Math.max(...Object.values(pareto))*100}%"></div></td></tr>`).join("");
 return `<div class="dash">${dc(t("oee"),fmt(a.OEE),"%",a.OEE)}${dc(t("avail"),fmt(a.A),"%",a.A)}${dc(t("perf"),fmt(a.P),"%",a.P)}${dc(t("qual"),fmt(a.Q),"%",a.Q)}${dc(t("ftq"),fmt(a.FTQ),"%",a.FTQ)}${dc(t("ppm"),fmt(a.PPM,0),"",null)}${dc(t("scrapR"),fmt(a.scrap,2),"%",a.scrap*10)}${dc(t("cadence"),fmt(a.cad,0),"/h",null)}</div>
-<div class="card" style="margin-top:16px"><h3>${t("chartT")}</h3><div style="display:flex;gap:6px;align-items:flex-end;height:150px;border-bottom:2px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 54px,#e3ddd0 54px 55px)">${bars}</div><small>0% · 50% · 100%</small></div>
+<div class="card" style="margin-top:16px"><h3>${t("chartT")}</h3><div role="img" aria-label="${t("chartT")}: ${w.entries.slice(0,14).map(e=>esc(e.date)+" "+fmt(kpi(e).OEE,0)+"%").join(", ")}" style="display:flex;gap:6px;align-items:flex-end;height:150px;border-bottom:2px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 54px,#e3ddd0 54px 55px)">${bars}</div><small>0% · 50% · 100%</small></div>
 <div class="card" style="margin-top:16px"><h3>${t("paretoT")}</h3><div class="tblwrap"><table>${prow}</table></div></div>
 <div class="card" style="margin-top:16px"><h3>Pareto ${t("defects")} / ${t("scrap")} / ${t("rework")}</h3><div class="tblwrap"><table>${(()=>{const arr=[[t('defects'),w.entries.reduce((a,e)=>a+e.defects,0)],[t('scrap'),w.entries.reduce((a,e)=>a+e.scrap,0)],[t('rework'),w.entries.reduce((a,e)=>a+e.rework,0)]].sort((a,b)=>b[1]-a[1]);const tot=arr.reduce((a,x)=>a+x[1],0)||1;let cum=0;return arr.map(([r,m])=>{cum+=m;return `<tr><td>${r}</td><td><b>${m}</b></td><td>${fmt(m/tot*100)}%</td><td>Σ ${fmt(cum/tot*100)}%</td><td><div style="height:12px;background:var(--teal);border-radius:6px;width:${m/(arr[0][1]||1)*100}%"></div></td></tr>`}).join('')})()}</table></div></div>`}
-function entriesHTML(w){if(!w.entries.length)return `<div class="notice n-warn">${t("noData")}</div>`;
-return `<div class="tblwrap"><table><tr><th>${t("date")}</th><th>${t("line")}</th><th>${t("shift")}</th><th>${t("total")}</th><th>${t("good")}</th><th>${t("defects")}</th><th>OEE%</th><th>FTQ%</th><th>PPM</th><th></th></tr>
-${w.entries.map(e=>{const k=kpi(e);return `<tr><td>${esc(e.date)}</td><td>${esc(e.line)}</td><td>${esc(e.shift)}</td><td>${e.total}</td><td>${e.good}</td><td>${e.defects}</td><td><b>${fmt(k.OEE)}</b></td><td>${fmt(k.FTQ)}</td><td>${fmt(k.PPM,0)}</td><td><button class="btn btn-red" style="min-height:40px;padding:6px 12px" onclick="delEntry('${e.id}')">${t("del")}</button></td></tr>`}).join("")}</table></div>`}
-function entryForm(w){const today=new Date().toISOString().slice(0,10);const num=(id,label,val,stepN)=>`<div><label>${label}</label><div class="stepper"><button type="button" onclick="step('${id}',-${stepN})">−</button><input id="${id}" type="number" value="${val}" min="0"><button type="button" onclick="step('${id}',${stepN})">+</button></div></div>`;
-return `<form class="card" onsubmit="addEntry(event)"><h3>${t("entry")} — ${esc(w.name)}</h3><div class="formgrid">
-<div><label>${t("date")}</label><input id="f_date" type="date" value="${today}" required></div>
-<div><label>${t("line")}</label><select id="f_line">${w.lines.map(l=>`<option>${esc(l)}</option>`).join("")}</select></div>
-<div><label>${t("shift")}</label><select id="f_shift"><option>A</option><option>B</option><option>C</option></select></div>
-${num("f_planned",t("planned"),450,15)}${num("f_down",t("down"),30,5)}
-<div><label>${t("downReason")}</label><select id="f_reason"><option>Panne machine</option><option>Attente matière</option><option>Changement série</option><option>Défaut qualité</option><option>Manque opérateur</option><option>Autre</option></select></div>
-${num("f_ideal",t("ideal"),180,10)}${num("f_total",t("total"),1000,50)}${num("f_good",t("good"),960,50)}
-${num("f_defects",t("defects"),20,1)}${num("f_rework",t("rework"),10,1)}${num("f_scrap",t("scrap"),10,1)}
-<div><label>${t("operator")}</label><input id="f_operator" placeholder="Équipe A"></div>
-<div><label>${t("of")}</label><input id="f_of" placeholder="OF-2401"></div></div>
-<button class="btn btn-amber" style="width:100%;margin-top:16px">${t("save")}</button></form>`}
+
+function entriesHTML(w){const total=(ws()?ws().entries.length:w.entries.length);
+if(!total)return `<div class="notice n-warn" role="status">${t("noData")}</div>`;
+if(!w.entries.length)return `<div class="notice n-warn" role="status">${u("noResults")} <button type="button" class="btn btn-line" style="min-height:44px" onclick="clearFilters()">${u("clearF")}</button></div>`;
+const shown=w.entries.slice(0,showN);
+return `<p role="status"><b>${u("showing")} ${shown.length} / ${w.entries.length}</b> ${w.entries.length!==total?"("+u("filtered")+" · "+total+" "+t("entries")+")":""}</p>
+<div class="tblwrap"><table><caption>${t("entries")} — ${esc(w.name)}</caption><tr><th scope="col">${t("date")}</th><th scope="col">${t("line")}</th><th scope="col">${t("shift")}</th><th scope="col">${t("total")}</th><th scope="col">${t("good")}</th><th scope="col">${t("defects")}</th><th scope="col">${t("of")}</th><th scope="col">${t("operator")}</th><th scope="col">OEE%</th><th scope="col">FTQ%</th><th scope="col">PPM</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+${shown.map(e=>{const k=kpi(e);return `<tr><td>${esc(e.date)}</td><td>${esc(e.line)}</td><td>${esc(e.shift)}</td><td>${fmt(e.total,0)}</td><td>${fmt(e.good,0)}</td><td>${fmt(e.defects,0)}</td><td>${esc(e.of||"—")}</td><td>${esc(e.operator||"—")}</td><td><b>${fmt(k.OEE)}</b></td><td>${fmt(k.FTQ)}</td><td>${fmt(k.PPM,0)}</td><td style="white-space:nowrap"><button type="button" class="btn btn-line" style="min-height:44px;padding:6px 12px" onclick="editEntry('${e.id}')" aria-label="${u("edit")} ${esc(e.date)} ${esc(e.line)}">✎ ${u("edit")}</button> <button type="button" class="btn btn-red" style="min-height:44px;padding:6px 12px" onclick="delEntry('${e.id}')" aria-label="${t("del")} ${esc(e.date)} ${esc(e.line)}">${t("del")}</button></td></tr>`}).join("")}</table></div>
+${w.entries.length>shown.length?`<button type="button" class="btn btn-navy no-print" style="margin-top:12px" onclick="showN+=50;render()">${u("showMore")} (${w.entries.length-shown.length})</button>`:""}`}
+
+function entryForm(w){const ed=editingId?w.entries.find(e=>e.id===editingId):null;const v=(k,d)=>ed?esc(ed[k]):d;
+const num=(id,label,val,stepN,help)=>`<div><label for="${id}">${label}</label><div class="stepper"><button type="button" onclick="step('${id}',-${stepN});entryPreview()" aria-label="− ${label}">−</button><input id="${id}" type="number" inputmode="numeric" value="${val}" min="0" step="any" oninput="entryPreview()"><button type="button" onclick="step('${id}',${stepN});entryPreview()" aria-label="+ ${label}">+</button></div>${help?`<p class="help">${help}</p>`:""}</div>`;
+return `<form class="card" onsubmit="addEntry(event)" novalidate><h3>${ed?"✎ "+u("edit")+" — ":t("entry")+" — "}${esc(w.name)}</h3>
+<p class="help">${u("entryHelp")}</p><div id="entryErrors" class="notice n-warn err" role="alert" style="display:none"></div><div class="formgrid">
+<div><label for="f_date">${t("date")} *</label><input id="f_date" type="date" value="${v("date",localToday())}" max="${localToday()}" required oninput="entryPreview()"></div>
+<div><label for="f_line">${t("line")} *</label><select id="f_line">${w.lines.map(l=>`<option ${ed&&ed.line===l?"selected":""}>${esc(l)}</option>`).join("")}</select></div>
+<div><label for="f_shift">${t("shift")}</label><select id="f_shift">${["A","B","C"].map(x=>`<option ${ed&&ed.shift===x?"selected":""}>${x}</option>`).join("")}</select></div>
+${num("f_planned",t("planned")+" *",v("planned",450),15,u("plannedHelp"))}${num("f_down",t("down"),v("down",30),5,u("downHelp"))}
+<div><label for="f_reason">${t("downReason")}</label><select id="f_reason">${["Panne machine","Attente matière","Changement série","Défaut qualité","Manque opérateur","Autre"].map(r=>`<option ${ed&&ed.reason===r?"selected":""}>${r}</option>`).join("")}</select></div>
+${num("f_ideal",t("ideal")+" *",v("ideal",180),10,u("idealHelp"))}${num("f_total",t("total")+" *",v("total",1000),50,"")}${num("f_good",t("good")+" *",v("good",960),50,u("goodHelp"))}
+${num("f_defects",t("defects"),v("defects",20),1,u("defectsHelp"))}${num("f_rework",t("rework"),v("rework",10),1,"")}${num("f_scrap",t("scrap"),v("scrap",10),1,"")}
+<div><label for="f_operator">${t("operator")}</label><input id="f_operator" value="${v("operator","")}" placeholder="Équipe A" autocomplete="off"></div>
+<div><label for="f_of">${t("of")}</label><input id="f_of" value="${v("of","")}" placeholder="OF-2401" autocomplete="off"><p class="help">${u("ofHelp")}</p></div></div>
+<div id="entryPreview" class="notice n-info" role="status" aria-live="polite"></div>
+<button class="btn btn-amber" style="width:100%;margin-top:8px">${ed?"✓ "+u("saveEdit"):t("save")}</button>
+${ed?`<button type="button" class="btn btn-line" style="width:100%;margin-top:8px" onclick="cancelEdit()">${u("cancelEdit")}</button>`:""}</form>`}
 function appHTML(){const w=ws();const td=trialDays();
 let h=`<section><div class="wrap"><h2>${t("appT")}</h2><p class="sub">${t("appP")}</p>`;
 if(td!==null)h+=`<div class="notice n-ok">🎁 ${t("trialOn")} <b>${td}</b></div>`;
-if(msg)h+=`<div class="notice n-info">${esc(msg)}</div>`;
-h+=`<div class="grid"><form class="card" onsubmit="createWs(event)"><h3>${t("newWs")}</h3><label>${t("wsName")} *</label><input id="wsName" placeholder="Usine Câblage Kénitra"><label>${t("wsCity")}</label><input id="wsCity" placeholder="Kénitra"><button class="btn btn-teal" style="width:100%;margin-top:14px">${t("create")}</button>
+if(msg)h+=`<div class="notice n-info" role="status" aria-live="polite">${esc(msg)}</div>`;
+h+=onboardingHTML(w)+localWarnHTML();
+h+=`<div class="grid"><form class="card" onsubmit="createWs(event)"><h3>${t("newWs")}</h3><label for="wsName">${t("wsName")} *</label><input id="wsName" autocomplete="organization" placeholder="Usine Câblage Kénitra"><label for="wsCity">${t("wsCity")}</label><input id="wsCity" autocomplete="address-level2" placeholder="Kénitra"><button class="btn btn-teal" style="width:100%;margin-top:14px">${t("create")}</button>
 <button type="button" class="btn btn-line" style="width:100%;margin-top:8px" onclick="loadDemo()">▶ ${t("demo")}</button></form>
 <div class="card"><h3>${t("ws")} (${DB.ws.length})</h3>${DB.ws.length?DB.ws.map(x=>`<div class="wsitem" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(x.name)}</b> ${x.demo?`<span class="tag">${t("demoTag")}</span>`:""}<br><small>${esc(x.city||"")} · ${x.lines.length} ${t("lines")} · ${x.entries.length} ${t("entries")}</small></span><span><button class="btn ${DB.active===x.id?"btn-teal":"btn-line"}" style="min-height:44px;padding:8px 14px" onclick="DB.active='${x.id}';save();render()">${DB.active===x.id?t("active"):t("open")}</button> <button class="btn btn-red" style="min-height:44px;padding:8px 12px" onclick="delWs('${x.id}')">✕</button></span></div>`).join(""):`<p>${t("noData")}</p>`}</div></div>`;
 if(w){h+=`<div class="appbar no-print">${[["dash",t("dash")],["entry",t("entry")],["lines",t("lines")+" ("+w.lines.length+")"],["entries",t("entries")+" ("+w.entries.length+")"]].map(([k,l])=>`<button class="${appTab===k?"on":""}" onclick="appTab='${k}';render()">${l}</button>`).join("")}
 <button onclick="exportCSV()">⬇ ${t("csv")}</button><button onclick="window.print()">🖨 ${t("print")}</button></div>
 <h3>${esc(w.name)} ${w.demo?`<span class="tag">${t("demoTag")}</span>`:""}</h3>`;
-const fw={...w,entries:w.entries.filter(e=>(!fLine||e.line===fLine)&&(!fShift||e.shift===fShift)&&(!fFrom||e.date>=fFrom)&&(!fTo||e.date<=fTo))};
-h+=`<div class="appbar no-print"><select style="width:auto" onchange="fLine=this.value;render()"><option value="">${t("line")} : ${t("active")}</option>${w.lines.map(l=>`<option ${fLine===l?"selected":""}>${esc(l)}</option>`).join("")}</select><select style="width:auto" onchange="fShift=this.value;render()"><option value="">${t("shift")} : A/B/C</option>${["A","B","C"].map(s=>`<option ${fShift===s?"selected":""}>${s}</option>`).join("")}</select><input type="date" style="width:auto" value="${fFrom}" onchange="fFrom=this.value;render()"><input type="date" style="width:auto" value="${fTo}" onchange="fTo=this.value;render()"><button onclick="backupJSON()">⬇ JSON</button><label class="btn btn-line" style="min-height:46px;margin:0">⬆ JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(event)"></label></div>`;
-if(appTab==="dash")h+=scoreboardHTML(fw)+dashHTML(fw)+alertsHTML(fw)+checklistHTML(w)+workspacePlusHTML(w)+entriesHTML(fw);
+const fw={...w,entries:filteredEntries(w)};
+if(appTab==="dash"||appTab==="entries")h+=filtersHTML(w);
+if(appTab==="dash")h+=scoreboardHTML(fw)+dashHTML(fw)+formulasHTML(fw)+alertsHTML(fw)+reportPreviewHTML(w)+checklistHTML(w)+workspacePlusHTML(w)+backupHTML()+entriesHTML(fw);
 else if(appTab==="entry")h+=w.lines.length?entryForm(w):`<div class="notice n-warn">${t("lineReq")}</div>`;
-else if(appTab==="lines")h+=`<form class="card" onsubmit="addLine(event)"><h3>${t("lines")}</h3><p>${w.lines.map(l=>`<span class="tag" style="font-size:.95rem;padding:6px 12px">${esc(l)}</span>`).join(" ")||"—"}</p><label>${t("lineName")}</label><input id="lineName" placeholder="Coupe / Assemblage / Test électrique"><button class="btn btn-teal" style="margin-top:12px">${t("addLine")}</button></form>`;
-else h+=entriesHTML(fw)}
+else if(appTab==="lines")h+=`<form class="card" onsubmit="addLine(event)"><h3>${t("lines")}</h3>
+${w.lines.length?w.lines.map(l=>`<div class="wsitem" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(l)}</b> <small>· ${w.entries.filter(e=>e.line===l).length} ${t("entries")}</small></span><span><button type="button" class="btn btn-line" style="min-height:44px;padding:8px 12px" onclick="renameLine('${esc(l).replace(/'/g,"\\'")}')">✎ ${u("rename")}</button> <button type="button" class="btn btn-red" style="min-height:44px;padding:8px 12px" onclick="delLine('${esc(l).replace(/'/g,"\\'")}')">${t("del")}</button></span></div>`).join(""):`<p>${u("noLines")}</p>`}
+<label for="lineName">${t("lineName")}</label><input id="lineName" placeholder="Coupe / Assemblage / Test électrique" autocomplete="off"><button class="btn btn-teal" style="margin-top:12px">${t("addLine")}</button></form>`+backupHTML();
+else h+=entriesHTML(fw)+reportPreviewHTML(w)+backupHTML()}
 return h+"</div></section>"}
 function orderHTML(){return `<section><div class="wrap"><h2>${t("orderT")}</h2><p class="sub">${t("orderP")}</p>
 ${orderMsg?`<div class="notice n-ok">${orderMsg}</div>`:""}
 <form class="card" style="max-width:640px" onsubmit="submitOrder(event)"><div class="formgrid">
-<div><label>${t("name")} *</label><input id="o_name" autocomplete="name"></div>
-<div><label>${t("company")}</label><input id="o_company"></div>
-<div><label>${t("email")} *</label><input id="o_email" type="email" autocomplete="email" placeholder="vous@entreprise.ma"></div>
-<div><label>${t("phone")} *</label><input id="o_phone" type="tel"></div>
-<div><label>${t("plan")}</label><select id="o_plan">${["Individuels 500 MAD","Individuels 5000 MAD","Entreprises 3000 MAD","Entreprises 30000 MAD"].map(p=>`<option ${p===planSel?"selected":""}>${p}</option>`).join("")}</select></div></div>
+<div><label for="o_name">${t("name")} *</label><input id="o_name" required autocomplete="name"></div>
+<div><label for="o_company">${t("company")}</label><input id="o_company" autocomplete="organization"></div>
+<div><label for="o_email">${t("email")} *</label><input id="o_email" required type="email" autocomplete="email" placeholder="vous@entreprise.ma"></div>
+<div><label for="o_phone">${t("phone")} *</label><input id="o_phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+212 6 00 00 00 00" required></div>
+<div><label for="o_plan">${t("plan")}</label><select id="o_plan">${["Individuels 500 MAD /mois","Individuels 5000 MAD /an","Entreprises 3000 MAD /mois","Entreprises 30000 MAD /an"].map(p=>`<option ${p===planSel?"selected":""}>${p}</option>`).join("")}</select></div></div>
 <button class="btn btn-amber" style="width:100%;margin-top:16px">${t("sendOrder")}</button>
 <p style="color:var(--mut);font-size:.9rem">${t("trialNote")}</p></form></div></section>`}
-function render(){nav();$("#app").innerHTML=view==="home"?homeHTML():view==="dept"?deptHTML():view==="pricing"?pricingHTML():view==="app"?appHTML():view==="account"?accountHTML():orderHTML();if(view==="home")roi();if(view==="dept")deptKpi();if(view==="order"&&DB.account){const n=$("#o_name"),e=$("#o_email"),c=$("#o_company");if(n&&!n.value)n.value=DB.account.name||"";if(e&&!e.value)e.value=DB.account.email||"";if(c&&!c.value)c.value=DB.account.company||""}}
 
+function render(){nav();$("#app").innerHTML=view==="home"?homeHTML():view==="dept"?deptHTML():view==="pricing"?pricingHTML():view==="app"?appHTML():view==="account"?accountHTML():view==="help"?helpHTML():orderHTML();
+if(view==="home")roi();if(view==="dept")deptKpi();
+if(view==="order"&&DB.account){const n=$("#o_name"),e=$("#o_email"),c=$("#o_company");if(n&&!n.value)n.value=DB.account.name||"";if(e&&!e.value)e.value=DB.account.email||"";if(c&&!c.value)c.value=DB.account.company||""}
+const lv=$("#live");if(lv)lv.textContent=msg||orderMsg||"";
+if(view==="app"&&appTab==="entry")entryPreview()}
 // --- Competitor-inspired improvements (original implementation) ---
 function alertsHTML(w){const a=agg(w.entries);if(!a)return"";const al=[];const tgt=w.targetOEE||70;
 if(a.OEE<tgt)al.push(`⚠ OEE ${fmt(a.OEE)}% < objectif ${tgt}%`);
@@ -253,19 +383,32 @@ function scoreboardHTML(w){const a=agg(w.entries);if(!a)return"";const today=new
 const te=w.entries.filter(e=>e.date===today);const ta=agg(te.length?te:w.entries.slice(0,1));
 const target=ta?Math.round(ta.idealQty):0;
 return `<div class="card" style="margin-top:16px;background:var(--navy);color:#fff"><h3>📺 Scoreboard atelier — ${esc(w.name)} ${w.project?"· "+esc(w.project):""}</h3>
-<div class="dash"><div class="dcard"><span>Bonnes pièces</span><b>${ta?fmt(ta.good,0):0}</b></div><div class="dcard"><span>Objectif (cadence idéale)</span><b>${fmt(target,0)}</b></div><div class="dcard"><span>OEE</span><b>${ta?fmt(ta.OEE):"—"}%</b></div><div class="dcard"><span>Arrêts (min)</span><b>${fmt(te.reduce((x,e)=>x+num(e&&e.down),0),0)}</b></div></div>
+<div class="dash"><div class="dcard"><span>Bonnes pièces</span><b>${ta?fmt(ta.good,0):0}</b></div><div class="dcard"><span>Objectif (cadence idéale)</span><b>${fmt(target,0)}</b></div><div class="dcard"><span>OEE</span><b>${ta?fmt(ta.OEE):"—"}%</b></div><div class="dcard"><span>Arrêts (min)</span><b>${fmt((te.length?te:w.entries.slice(0,1)).reduce((x,e)=>x+num(e&&e.down),0),0)}</b></div></div>
 <p><small>Affichez cet écran sur une TV/tablette de l'atelier. Données saisies manuellement — pas de capteurs.</small></p></div>`}
 function checklistHTML(w){const items=["Démarrage ligne vérifié","Première pièce contrôlée (FTQ)","Outillage / sertissage calibré","Matière et lot OF confirmés","Zone 5S propre","Fin de poste : quantités saisies"];
 w.checks=w.checks||{};const today=new Date().toISOString().slice(0,10);
 return `<div class="card" style="margin-top:16px"><h3>✅ Checklist poste — ${today}</h3>${items.map((x,i)=>{const k=today+"_"+i;return `<label style="display:flex;gap:10px;align-items:center;font-size:1rem;color:var(--ink)"><input type="checkbox" style="width:24px;height:24px" ${w.checks[k]?"checked":""} onchange="ws().checks['${k}']=this.checked;save()">${x}</label>`}).join("")}</div>`}
-function reportText(w,period){const now=new Date();const list=w.entries.filter(e=>period==="day"?e.date===now.toISOString().slice(0,10):e.date.slice(0,7)===now.toISOString().slice(0,7));
-const a=agg(list);const head=`CableKPI — Rapport ${period==="day"?"journalier":"mensuel"} ${w.name}${w.project?" · Projet: "+w.project:""} — ${now.toISOString().slice(0,10)}`;
-if(!a)return head+"\nAucune saisie sur la période.";
-return [head,`Saisies: ${list.length} · Lignes: ${[...new Set(list.map(e=>e.line))].join(", ")}`,`Production totale: ${list.reduce((x,e)=>x+e.total,0)} · Bonnes: ${list.reduce((x,e)=>x+e.good,0)} · Défauts: ${list.reduce((x,e)=>x+e.defects,0)} · Rebut: ${list.reduce((x,e)=>x+e.scrap,0)} · Retouches: ${list.reduce((x,e)=>x+e.rework,0)}`,`OEE/TRS: ${fmt(a.OEE)}% (Dispo ${fmt(a.A)}% × Perf ${fmt(a.P)}% × Qual ${fmt(a.Q)}%)`,`FTQ: ${fmt(a.FTQ)}% · PPM: ${fmt(a.PPM,0)} · Cadence réelle: ${fmt(a.cad,0)}/h`,`Arrêts: ${list.reduce((x,e)=>x+e.down,0)} min`].join("\n")}
+
+function reportText(w,period){const now=new Date(),today=localToday();
+const inPeriod=e=>period==="day"?e.date===today:period==="week"?(Date.parse(today)-Date.parse(e.date)>=0&&Date.parse(today)-Date.parse(e.date)<7*864e5):period==="all"?true:e.date.slice(0,7)===today.slice(0,7);
+const list=w.entries.filter(inPeriod).slice().sort((x,y)=>x.date<y.date?-1:1);
+const a=agg(list);const label=period==="day"?u("periodDay"):period==="week"?u("periodWeek"):period==="all"?u("periodAll"):u("periodMonth");
+const head=`CableKPI — ${u("report")} ${label} — ${w.name}${w.city?" ("+w.city+")":""}${w.project?" · Projet: "+w.project:""} — ${today}`;
+if(!a)return head+"\n"+u("reportEmpty");
+const pareto={};list.forEach(e=>{if(e.down>0)pareto[e.reason||"—"]=(pareto[e.reason||"—"]||0)+num(e.down)});
+const top=Object.entries(pareto).sort((x,y)=>y[1]-x[1])[0];
+return [head,
+`${t("entries")}: ${list.length} · ${t("lines")}: ${[...new Set(list.map(e=>e.line))].join(", ")||"—"} · ${t("shift")}: ${[...new Set(list.map(e=>e.shift))].join(", ")||"—"}`,
+`${t("total")}: ${fmt(a.total,0)} · ${t("good")}: ${fmt(a.good,0)} · ${t("defects")}: ${fmt(a.defects,0)} · ${t("scrap")}: ${fmt(a.scrapQty,0)} · ${t("rework")}: ${fmt(a.rework,0)}`,
+`OEE/TRS: ${fmt(a.OEE)}% (${t("avail")} ${fmt(a.A)}% × ${t("perf")} ${fmt(a.P)}% × ${t("qual")} ${fmt(a.Q)}%)`,
+`FTQ: ${fmt(a.FTQ)}% · PPM: ${fmt(a.PPM,0)} · ${t("scrapR")}: ${fmt(a.scrap,2)}% · ${t("cadence")}: ${fmt(a.cad,0)}/h`,
+`${t("down")}: ${fmt(a.down,0)} min / ${t("planned")}: ${fmt(a.planned,0)} min${top?" · Top: "+top[0]+" ("+fmt(top[1],0)+" min)":""}`,
+u("formulaLine"),
+"CableKPI · 500 MAD (Individuels) / 3 000 MAD (Entreprises) par mois, sans TVA ajoutée · eljayayoub11@gmail.com"].join("\n")}
 function downloadReport(period){const w=ws();if(!w)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([reportText(w,period)],{type:"text/plain"}));a.download="cablekpi-rapport-"+period+"-"+w.name.replace(/\W+/g,"-")+".txt";a.click();URL.revokeObjectURL(a.href)}
 function emailReport(period){const w=ws();if(!w)return;const to=w.reportEmail||"";location.href="mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent("CableKPI rapport "+period+" — "+w.name)+"&body="+encodeURIComponent(reportText(w,period))}
 function workspacePlusHTML(w){return `<div class="card" style="margin-top:16px"><h3>🏭 Mon espace personnalisé</h3><div class="formgrid">
-<div><label>Entreprise</label><input value="${esc(w.name)}" onchange="ws().name=this.value;save();render()"></div>
+<div><label>Entreprise</label><input value="${esc(w.name)}" onchange="ws().name=this.value.trim()||ws().name;save();render()"></div>
 <div><label>Projet</label><input value="${esc(w.project||"")}" placeholder="Ex. Faisceau moteur X" onchange="ws().project=this.value;save()"></div>
 <div><label>E-mail rapport</label><input type="email" value="${esc(w.reportEmail||"")}" placeholder="production@entreprise.ma" onchange="ws().reportEmail=this.value;save()"></div></div>
 <div class="cta-row"><button class="btn btn-teal" onclick="downloadReport('day')">⬇ Rapport du jour</button><button class="btn btn-line" onclick="downloadReport('month')">⬇ Rapport du mois</button><button class="btn btn-navy" onclick="emailReport('day')">✉ Envoyer rapport jour</button><button class="btn btn-line" onclick="emailReport('month')">✉ Envoyer rapport mois</button></div>
@@ -279,6 +422,192 @@ function compareHTML(){return `<div class="card" style="margin-top:22px"><h3>Pou
 <tr><td>Langues</td><td>Anglais surtout</td><td><b>Arabe · Français · English</b></td></tr></table></div>
 <p><small>Fourchettes publiques relevées chez des éditeurs de monitoring OEE en déc. 2026, à titre indicatif — vérifiez les tarifs actuels chez chaque éditeur. CableKPI ne remplace pas un MES connecté machines quand l'automatisation capteur est requise.</small></p>
 <h3>Démarrage en 3 étapes</h3><p><b>1.</b> Créez votre espace (entreprise, lignes, projet) &nbsp; <b>2.</b> Saisissez un poste (2 minutes) &nbsp; <b>3.</b> Recevez OEE/FTQ/PPM, alertes et rapport e-mail</p></div>`}
+
+
+// --- Quality layer: backup/restore, validation, onboarding, help, formulas, report preview, search ---
+const U={
+fr:{help:"❓ Aide",skip:"Aller au contenu",helpT:"Aide CableKPI",helpP:"Tout ce qu'il faut pour démarrer, saisir juste, comprendre les KPI et ne jamais perdre vos données.",
+startT:"Démarrage en 4 étapes",s1:"Créez votre espace usine",s2:"Ajoutez vos lignes (coupe, assemblage, test…)",s3:"Saisissez un poste (2 minutes)",s4:"Exportez le rapport et une sauvegarde JSON",
+localT:"⚠ Données locales — lisez ceci",localP:"Cette version GitHub conserve compte, espaces et saisies uniquement dans ce navigateur, sur cet appareil (localStorage). Aucun serveur, aucun mot de passe, aucune synchronisation cloud : si vous changez d'appareil ou effacez les données du navigateur, tout disparaît. Exportez une sauvegarde JSON chaque semaine et gardez-la en lieu sûr. L'abonnement (500 MAD Individuels / 3 000 MAD Entreprises par mois, sans TVA ajoutée) se paie par virement : le RIB est communiqué en privé après commande, activation immédiate dès réception du paiement et du reçu rapprochés.",
+backupT:"Sauvegarde / restauration JSON",backupP:"Exportez toutes vos données (espaces, lignes, saisies, commandes, compte) dans un fichier JSON. Restaurez en remplaçant tout, ou fusionnez sans créer de doublons.",exportB:"⬇ Exporter la sauvegarde JSON",importReplace:"⬆ Restaurer (remplacer tout)",importMerge:"⬆ Fusionner (sans doublons)",lastBackup:"Dernière sauvegarde :",never:"jamais",backupWarn:"⚠ Aucune sauvegarde récente : exportez un JSON maintenant pour ne pas perdre vos saisies.",importOk:"Sauvegarde restaurée.",mergeOk:"Fusion terminée",importErr:"✕ Fichier invalide : ce n'est pas une sauvegarde CableKPI lisible. Rien n'a été modifié.",importConfirm:"Remplacer TOUTES les données actuelles par cette sauvegarde ?",fileTooBig:"✕ Fichier trop volumineux (max 5 Mo). Rien n'a été modifié.",
+formulasT:"🧮 Formules KPI — transparence totale",formulasP:"Aucune boîte noire : voici exactement comment chaque indicateur est calculé, avec vos chiffres actuels.",formulaLine:"Formules : A=(planifié−arrêt)/planifié · P=total/(cadence idéale×temps de marche/60) plafonné à 100% · Q=bonnes/total · OEE=A×P×Q · FTQ=(bonnes−retouches)/total · PPM=défauts/total×1 000 000.",
+searchPh:"Rechercher (ligne, opérateur, OF, cause, date…)",allReasons:"Toutes les causes",sortNew:"Tri : récentes d'abord",sortOld:"Tri : anciennes d'abord",sortOeeDesc:"Tri : OEE décroissant",sortOeeAsc:"Tri : OEE croissant",clearF:"Effacer les filtres",showing:"Affichage",filtered:"filtré",showMore:"Afficher plus",noResults:"Aucune saisie ne correspond à ces filtres.",search:"Recherche",
+previewT:"📄 Aperçu du rapport",report:"Rapport",periodDay:"du jour",periodWeek:"7 derniers jours",periodMonth:"du mois",periodAll:"tout l'historique",copy:"📋 Copier",copied:"✓ Rapport copié",printReport:"🖨 Imprimer ce rapport",reportEmpty:"Aucune saisie sur la période.",reportNote:"Aperçu exact de ce qui sera téléchargé, copié, envoyé ou imprimé. Période = toutes les lignes de l'espace (les filtres ci-dessus s'appliquent au tableau et au CSV).",
+duplicate:"⚠ Saisie en double détectée (même date, ligne, équipe, OF et quantités) : elle n'a pas été ajoutée une deuxième fois.",similar:"Une saisie existe déjà pour cette date, cette ligne et cette équipe. Ajouter quand même une deuxième saisie ?",edit:"Modifier",saveEdit:"Enregistrer les modifications",cancelEdit:"Annuler la modification",entryUpdated:"✓ Saisie modifiée.",rename:"Renommer",delLineKeep:"les saisies historiques sont conservées",lineExists:"⚠ Cette ligne existe déjà.",wsExists:"Un espace porte déjà ce nom. Créer quand même un deuxième espace ?",noLines:"Aucune ligne pour le moment — ajoutez la première ci-dessous.",
+phoneErr:"Vérifiez le téléphone (8 à 15 chiffres, indicatif +212 accepté).",orderDup:"Une commande identique existe déjà aujourd'hui. Référence :",fixFields:"✕ Corrigez :",entryHelp:"Un poste = une ligne, une équipe, une date. Les KPI se calculent en direct ci-dessous avant l'enregistrement.",plannedHelp:"Temps d'ouverture prévu du poste, pauses planifiées exclues (ex. 450 = 7 h 30).",downHelp:"Arrêts non planifiés uniquement (panne, attente, changement de série…).",idealHelp:"Cadence théorique maximale de la ligne, en pièces par heure.",goodHelp:"Pièces conformes du premier coup ou après retouche, prêtes à livrer.",defectsHelp:"Pièces non conformes détectées (base du PPM), rebut et retouches inclus ou non selon votre règle — gardez la même règle partout.",ofHelp:"N° d'ordre de fabrication / lot : sert aussi à empêcher les doublons.",
+vDate:"date manquante ou invalide",vFuture:"la date ne peut pas être dans le futur",vLine:"choisissez une ligne existante",vPlanned:"temps planifié entre 1 et 1 440 min",vDown:"arrêt entre 0 et le temps planifié",vIdeal:"cadence idéale > 0",vTotal:"quantité totale entière > 0",vGood:"bonnes pièces entières entre 0 et le total",vCounts:"défauts, retouches et rebut : entiers entre 0 et le total",vGoodScrap:"bonnes + rebut ne peut pas dépasser le total",previewKpi:"Aperçu KPI :",
+onboardT:"🚀 Pour démarrer",onboardDone:"✓ Configuration terminée — pensez à la sauvegarde JSON chaque semaine.",next:"Étape suivante :",dismiss:"Masquer",showGuide:"Afficher le guide de démarrage",
+defT:"Définitions de saisie",faqT:"Questions fréquentes",contactT:"Contact",
+faq1q:"Mes données sont-elles sur un serveur ?",faq1a:"Non, dans cette version elles restent dans ce navigateur (voir l'avertissement ci-dessus). La sauvegarde JSON est votre assurance : exportez-la régulièrement, et restaurez-la sur n'importe quel appareil.",
+faq2q:"Comment payer et activer ?",faq2a:"Commandez depuis l'onglet Commander : vous recevez une référence, puis le RIB en privé par e-mail (jamais affiché publiquement). Payez par virement, envoyez le reçu à eljayayoub11@gmail.com : activation immédiate dès rapprochement. Prix : 500 MAD/mois Individuels, 3 000 MAD/mois Entreprises, sans TVA ajoutée. Essai gratuit 7 jours sans paiement pour démarrer.",
+faq3q:"Pourquoi mon OEE dépasse-t-il parfois 100% en performance ?",faq3a:"Si la quantité dépasse la cadence idéale, la performance brute dépasse 100% : CableKPI la plafonne à 100% dans l'OEE (règle standard) et vous signale qu'il faut peut-être relever la cadence idéale de la ligne.",
+faq4q:"Défauts, retouches, rebut : quelle différence ?",faq4a:"Défauts = pièces non conformes détectées (PPM). Retouches = pièces reprises puis rendues conformes (elles pénalisent le FTQ, pas la qualité finale). Rebut = pièces jetées définitivement. Bonnes = pièces conformes livrables. Gardez une règle unique dans toute l'usine."},
+en:{help:"❓ Help",skip:"Skip to content",helpT:"CableKPI Help",helpP:"Everything to get started, enter data correctly, understand the KPIs and never lose your data.",
+startT:"Get started in 4 steps",s1:"Create your plant workspace",s2:"Add your lines (cutting, assembly, test…)",s3:"Enter one shift (2 minutes)",s4:"Export the report and a JSON backup",
+localT:"⚠ Local data — please read",localP:"This GitHub version keeps your account, workspaces and entries only in this browser, on this device (localStorage). No server, no password, no cloud sync: switch device or clear browser data and everything is gone. Export a JSON backup every week and keep it safe. The subscription (500 MAD Individuals / 3,000 MAD Companies per month, no VAT added) is paid by bank transfer: bank details (RIB) are shared privately after ordering, immediate activation once matched payment and receipt arrive.",
+backupT:"JSON backup / restore",backupP:"Export all your data (workspaces, lines, entries, orders, account) to a JSON file. Restore by replacing everything, or merge without creating duplicates.",exportB:"⬇ Export JSON backup",importReplace:"⬆ Restore (replace all)",importMerge:"⬆ Merge (no duplicates)",lastBackup:"Last backup:",never:"never",backupWarn:"⚠ No recent backup: export a JSON now so you don't lose your entries.",importOk:"Backup restored.",mergeOk:"Merge complete",importErr:"✕ Invalid file: not a readable CableKPI backup. Nothing was changed.",importConfirm:"Replace ALL current data with this backup?",fileTooBig:"✕ File too large (max 5 MB). Nothing was changed.",
+formulasT:"🧮 KPI formulas — full transparency",formulasP:"No black box: here is exactly how each indicator is computed, with your current numbers.",formulaLine:"Formulas: A=(planned−downtime)/planned · P=total/(ideal rate×run time/60) capped at 100% · Q=good/total · OEE=A×P×Q · FTQ=(good−rework)/total · PPM=defects/total×1,000,000.",
+searchPh:"Search (line, operator, work order, cause, date…)",allReasons:"All causes",sortNew:"Sort: newest first",sortOld:"Sort: oldest first",sortOeeDesc:"Sort: OEE high to low",sortOeeAsc:"Sort: OEE low to high",clearF:"Clear filters",showing:"Showing",filtered:"filtered",showMore:"Show more",noResults:"No entry matches these filters.",search:"Search",
+previewT:"📄 Report preview",report:"Report",periodDay:"today",periodWeek:"last 7 days",periodMonth:"this month",periodAll:"full history",copy:"📋 Copy",copied:"✓ Report copied",printReport:"🖨 Print this report",reportEmpty:"No entries in this period.",reportNote:"Exact preview of what will be downloaded, copied, emailed or printed. Period = all lines in the workspace (filters above apply to the table and CSV).",
+duplicate:"⚠ Duplicate entry detected (same date, line, shift, work order and quantities): it was not added twice.",similar:"An entry already exists for this date, line and shift. Add a second entry anyway?",edit:"Edit",saveEdit:"Save changes",cancelEdit:"Cancel editing",entryUpdated:"✓ Entry updated.",rename:"Rename",delLineKeep:"historical entries are kept",lineExists:"⚠ This line already exists.",wsExists:"A workspace already has this name. Create a second one anyway?",noLines:"No lines yet — add the first one below.",
+phoneErr:"Check the phone number (8–15 digits, +212 accepted).",orderDup:"An identical order already exists today. Reference:",fixFields:"✕ Please fix:",entryHelp:"One entry = one line, one shift, one date. KPIs compute live below before saving.",plannedHelp:"Planned opening time of the shift, planned breaks excluded (e.g. 450 = 7.5 h).",downHelp:"Unplanned stops only (breakdown, waiting, changeover…).",idealHelp:"Theoretical maximum rate of the line, in pieces per hour.",goodHelp:"Conforming pieces, first time or after rework, ready to ship.",defectsHelp:"Non-conforming pieces detected (PPM base). Keep one consistent rule plant-wide.",ofHelp:"Work order / lot number: also used to prevent duplicates.",
+vDate:"missing or invalid date",vFuture:"date cannot be in the future",vLine:"choose an existing line",vPlanned:"planned time between 1 and 1,440 min",vDown:"downtime between 0 and planned time",vIdeal:"ideal rate > 0",vTotal:"total quantity: whole number > 0",vGood:"good pieces: whole number between 0 and total",vCounts:"defects, rework, scrap: whole numbers between 0 and total",vGoodScrap:"good + scrap cannot exceed total",previewKpi:"KPI preview:",
+onboardT:"🚀 Getting started",onboardDone:"✓ Setup complete — remember the weekly JSON backup.",next:"Next step:",dismiss:"Hide",showGuide:"Show getting-started guide",
+defT:"Entry definitions",faqT:"Frequently asked questions",contactT:"Contact",
+faq1q:"Is my data on a server?",faq1a:"No — in this version it stays in this browser (see warning above). The JSON backup is your insurance: export it regularly and restore it on any device.",
+faq2q:"How do I pay and activate?",faq2a:"Order from the Order tab: you get a reference, then bank details (RIB) privately by email (never shown publicly). Pay by transfer, send the receipt to eljayayoub11@gmail.com: immediate activation once matched. Prices: 500 MAD/month Individuals, 3,000 MAD/month Companies, no VAT added. Free 7-day trial, no payment to start.",
+faq3q:"Why can performance exceed 100%?",faq3a:"If quantity beats the ideal rate, raw performance exceeds 100%: CableKPI caps it at 100% inside OEE (standard rule) and hints the line's ideal rate may need raising.",
+faq4q:"Defects, rework, scrap: what's the difference?",faq4a:"Defects = non-conforming pieces detected (PPM). Rework = pieces fixed then conforming (they hurt FTQ, not final quality). Scrap = pieces thrown away for good. Good = shippable conforming pieces. Keep one rule plant-wide."},
+ar:{help:"❓ مساعدة",skip:"مشي للمحتوى",helpT:"مساعدة CableKPI",helpP:"كلشي باش تبدا، تدخّل المعطيات صحيحة، تفهم المؤشرات، وما تضيّعش المعطيات ديالك أبداً.",
+startT:"البداية في 4 خطوات",s1:"أنشئ مساحة المصنع ديالك",s2:"زيد الخطوط (القطع، التجميع، الاختبار…)",s3:"دخّل وردية وحدة (جوج دقايق)",s4:"صدّر التقرير ونسخة JSON احتياطية",
+localT:"⚠ معطيات محلية — قرا هادشي",localP:"هاد النسخة GitHub كتحفظ الحساب والمساحات والإدخالات غير في هاد المتصفح، في هاد الجهاز (localStorage). بلا خادم، بلا كلمة سر، بلا مزامنة cloud: إلا بدّلتي الجهاز أو مسحتي معطيات المتصفح، كلشي غادي يمشي. صدّر نسخة JSON كل أسبوع واحتفظ بها في مكان آمن. الاشتراك (500 درهم أفراد / 3000 درهم شركات في الشهر، بلا TVA مضافة) كيتخلّص بالتحويل البنكي: الـRIB كيتصيفط في الخاص بعد الطلب، والتفعيل فوري ملي يوصل الأداء والوصل المطابقين.",
+backupT:"النسخ الاحتياطي / الاسترجاع JSON",backupP:"صدّر جميع المعطيات (المساحات، الخطوط، الإدخالات، الطلبات، الحساب) في ملف JSON. استرجع بتعويض كلشي، أو ادمج بلا ما تخلق تكرارات.",exportB:"⬇ صدّر النسخة الاحتياطية JSON",importReplace:"⬆ استرجع (عوّض كلشي)",importMerge:"⬆ ادمج (بلا تكرارات)",lastBackup:"آخر نسخة احتياطية:",never:"حتى مرة",backupWarn:"⚠ ما كاينة حتى نسخة احتياطية جديدة: صدّر JSON دابا باش ما تضيّعش الإدخالات.",importOk:"تسترجعات النسخة الاحتياطية.",mergeOk:"سالا الدمج",importErr:"✕ ملف غير صالح: ماشي نسخة CableKPI مقروءة. ما تبدّل حتى حاجة.",importConfirm:"تعوّض جميع المعطيات الحالية بهاد النسخة الاحتياطية؟",fileTooBig:"✕ الملف كبير بزاف (الحد 5 Mo). ما تبدّل حتى حاجة.",
+formulasT:"🧮 صيغ المؤشرات — شفافية كاملة",formulasP:"بلا صندوق أسود: هاكيفاش كيتحسب كل مؤشر بالضبط، بالأرقام الحالية ديالك.",formulaLine:"الصيغ: A=(المخطط−التوقف)/المخطط · P=المجموع/(الإيقاع المثالي×وقت الخدمة/60) بسقف 100% · Q=الصالحة/المجموع · OEE=A×P×Q · FTQ=(الصالحة−الإصلاحات)/المجموع · PPM=العيوب/المجموع×1 000 000.",
+searchPh:"قلّب (خط، عامل، OF، سبب، تاريخ…)",allReasons:"جميع الأسباب",sortNew:"الترتيب: الأحدث أولاً",sortOld:"الترتيب: الأقدم أولاً",sortOeeDesc:"الترتيب: OEE نازل",sortOeeAsc:"الترتيب: OEE طالع",clearF:"مسح الفلاتر",showing:"العرض",filtered:"مصفّى",showMore:"بيّن أكثر",noResults:"حتى إدخال ما كيطابق هاد الفلاتر.",search:"البحث",
+previewT:"📄 معاينة التقرير",report:"تقرير",periodDay:"ديال اليوم",periodWeek:"آخر 7 أيام",periodMonth:"ديال الشهر",periodAll:"التاريخ كامل",copy:"📋 نسخ",copied:"✓ تنسخ التقرير",printReport:"🖨 اطبع هاد التقرير",reportEmpty:"حتى إدخال ما كاين في هاد الفترة.",reportNote:"معاينة دقيقة للي غادي يتحمّل أو يتنسخ أو يتصيفط أو يتطبع. الفترة = جميع خطوط المساحة (الفلاتر الفوق كتطبّق على الجدول وCSV).",
+duplicate:"⚠ تكشف إدخال مكرر (نفس التاريخ والخط والفريق وOF والكميات): ما تزادش مرة ثانية.",similar:"كاين إدخال ديجا لهاد التاريخ والخط والفريق. تزيد إدخال ثاني على أي حال؟",edit:"عدّل",saveEdit:"سجّل التعديلات",cancelEdit:"ألغِ التعديل",entryUpdated:"✓ تعدّل الإدخال.",rename:"بدّل الاسم",delLineKeep:"الإدخالات القديمة كتبقى",lineExists:"⚠ هاد الخط كاين ديجا.",wsExists:"كاينة مساحة بهاد الاسم ديجا. تنشئ ثانية على أي حال؟",noLines:"حتى خط ما كاين — زيد الأول لتحت.",
+phoneErr:"تحقق من الهاتف (8 حتى 15 رقم، +212 مقبول).",orderDup:"كاين طلب مطابق اليوم ديجا. المرجع:",fixFields:"✕ صحّح:",entryHelp:"إدخال واحد = خط واحد، فريق واحد، تاريخ واحد. المؤشرات كيتحسبو مباشرة لتحت قبل التسجيل.",plannedHelp:"وقت الفتح المخطط للوردية، بلا الاستراحات المخططة (مثال 450 = 7 سوايع ونص).",downHelp:"التوقفات غير المخططة غير (عطل، انتظار، تبديل السلسلة…).",idealHelp:"الإيقاع النظري الأقصى للخط، بالقطعة في الساعة.",goodHelp:"القطع المطابقة، من المرة الأولى أو بعد الإصلاح، جاهزة للتسليم.",defectsHelp:"القطع غير المطابقة المكتشفة (أساس PPM). خلّي قاعدة وحدة في المصنع كامل.",ofHelp:"رقم OF / اللوت: كيخدم أيضاً لمنع التكرارات.",
+vDate:"التاريخ ناقص أو غير صالح",vFuture:"التاريخ ما يمكنش يكون في المستقبل",vLine:"اختر خط كاين",vPlanned:"الوقت المخطط بين 1 و1440 دقيقة",vDown:"التوقف بين 0 والوقت المخطط",vIdeal:"الإيقاع المثالي > 0",vTotal:"الكمية الإجمالية عدد صحيح > 0",vGood:"القطع الصالحة عدد صحيح بين 0 والمجموع",vCounts:"العيوب والإصلاحات والخردة: أعداد صحيحة بين 0 والمجموع",vGoodScrap:"الصالحة + الخردة ما يمكنش تفوت المجموع",previewKpi:"معاينة المؤشرات:",
+onboardT:"🚀 باش تبدا",onboardDone:"✓ سالات الإعدادات — ما تنساش نسخة JSON كل أسبوع.",next:"الخطوة الجاية:",dismiss:"خبّي",showGuide:"بيّن دليل البداية",
+defT:"تعريفات الإدخال",faqT:"أسئلة كتتعاود",contactT:"تواصل",
+faq1q:"واش المعطيات ديالي في خادم؟",faq1a:"لا — في هاد النسخة كتبقى في هاد المتصفح (شوف التحذير الفوق). نسخة JSON هي التأمين ديالك: صدّرها بانتظام واسترجعها في أي جهاز.",
+faq2q:"كيفاش نخلّص ونفعّل؟",faq2a:"اطلب من تبويب اطلب: غادي تاخد مرجع، ثم الـRIB في الخاص بالإيميل (ما كيبانش علناً أبداً). خلّص بالتحويل وصيفط الوصل لـ eljayayoub11@gmail.com: التفعيل فوري بعد المطابقة. الأسعار: 500 درهم/شهر أفراد، 3000 درهم/شهر شركات، بلا TVA مضافة. تجربة مجانية 7 أيام بلا أداء للبداية.",
+faq3q:"علاش الأداء كيفوت 100% أحياناً؟",faq3a:"إلا الكمية فاتت الإيقاع المثالي، الأداء الخام كيفوت 100%: CableKPI كيسقّفو في 100% داخل OEE (قاعدة معيارية) وكيشير بلي الإيقاع المثالي للخط خاصو يطلع.",
+faq4q:"العيوب، الإصلاحات، الخردة: شنو الفرق؟",faq4a:"العيوب = قطع غير مطابقة مكتشفة (PPM). الإصلاحات = قطع تصلّحات وولّات مطابقة (كتضر FTQ ماشي الجودة النهائية). الخردة = قطع ترمات نهائياً. الصالحة = قطع مطابقة جاهزة للتسليم. خلّي قاعدة وحدة في المصنع كامل."}};
+const u=k=>(U[lang]||U.fr)[k]||U.fr[k]||k;
+function localToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function validPhone(p){const d=String(p||"").replace(/\D/g,"");return d.length>=8&&d.length<=15&&/^[+0-9][0-9\s().-]*$/.test(String(p).trim())}
+function downloadBlob(content,type,name){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function entrySig(e){return [e.date,e.line,e.shift,e.of||"",e.total,e.good,e.defects,e.rework,e.scrap,e.planned,e.down].join("|")}
+function cleanNum(v,max){const n=Number(v);return isFinite(n)?Math.min(Math.max(n,0),max||1e9):0}
+function cleanStr(v,max){return String(v??"").slice(0,max||80)}
+function normalizeDB(d){
+ const out={ws:[],active:null,trialStart:null,orders:[],account:null,lastBackup:null,onboardHidden:false};
+ if(!d||typeof d!=="object")return out;
+ out.trialStart=isFinite(d.trialStart)&&d.trialStart>0?d.trialStart:null;
+ out.lastBackup=isFinite(d.lastBackup)&&d.lastBackup>0?d.lastBackup:null;
+ out.onboardHidden=!!d.onboardHidden;
+ if(d.account&&typeof d.account==="object"&&d.account.email)out.account={name:cleanStr(d.account.name,80),email:cleanStr(d.account.email,120),company:cleanStr(d.account.company,80),at:cleanStr(d.account.at,30)};
+ if(Array.isArray(d.orders))out.orders=d.orders.slice(0,500).filter(o=>o&&o.ref).map(o=>({ref:cleanStr(o.ref,40),name:cleanStr(o.name,80),company:cleanStr(o.company,80),email:cleanStr(o.email,120),phone:cleanStr(o.phone,30),plan:cleanStr(o.plan,60),at:cleanStr(o.at,30)}));
+ if(Array.isArray(d.ws))out.ws=d.ws.slice(0,50).filter(w=>w&&typeof w==="object").map((w,wi)=>{
+  const lines=[];(Array.isArray(w.lines)?w.lines:[]).slice(0,100).forEach(l=>{const n=cleanStr(l,60).trim();if(n&&!lines.some(x=>x.toLowerCase()===n.toLowerCase()))lines.push(n)});
+  const seen=new Set(),entries=[];
+  (Array.isArray(w.entries)?w.entries:[]).slice(0,10000).forEach(e=>{if(!e||typeof e!=="object")return;
+   const c={id:cleanStr(e.id,40)||("e"+wi+"-"+entries.length+"-"+Math.random().toString(36).slice(2,7)),
+    date:/^\d{4}-\d{2}-\d{2}$/.test(e.date)?e.date:localToday(),
+    shift:["A","B","C"].includes(e.shift)?e.shift:"A",
+    line:cleanStr(e.line,60)||lines[0]||"—",
+    planned:cleanNum(e.planned,1440),down:0,reason:cleanStr(e.reason,60),ideal:cleanNum(e.ideal,1e6),
+    total:cleanNum(e.total,1e9),good:0,defects:cleanNum(e.defects,1e9),rework:cleanNum(e.rework,1e9),scrap:cleanNum(e.scrap,1e9),
+    operator:cleanStr(e.operator,60),of:cleanStr(e.of,40)};
+   c.down=Math.min(cleanNum(e.down,1440),c.planned||1440);
+   c.good=Math.min(cleanNum(e.good,1e9),c.total);
+   const sig=entrySig(c);if(seen.has(sig))return;seen.add(sig);entries.push(c)});
+  return{id:cleanStr(w.id,40)||("w"+wi+"-"+Math.random().toString(36).slice(2,7)),name:cleanStr(w.name,80)||"Workspace",city:cleanStr(w.city,60),demo:!!w.demo,lines,entries,
+   project:cleanStr(w.project,80),reportEmail:cleanStr(w.reportEmail,120),targetOEE:cleanNum(w.targetOEE,100)||70,
+   checks:(w.checks&&typeof w.checks==="object")?w.checks:{}}});
+ out.active=out.ws.some(w=>w.id===d.active)?d.active:(out.ws[0]?out.ws[0].id:null);
+ return out}
+function validateEntry(e,w){const errs=[];const intOk=n=>isFinite(n)&&Number.isInteger(n)&&n>=0;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date||"")||isNaN(Date.parse(e.date)))errs.push(u("vDate"));
+ else if(e.date>localToday())errs.push(u("vFuture"));
+ if(!w.lines.includes(e.line))errs.push(u("vLine"));
+ if(!(isFinite(e.planned)&&e.planned>=1&&e.planned<=1440))errs.push(u("vPlanned"));
+ if(!(isFinite(e.down)&&e.down>=0&&e.down<=e.planned))errs.push(u("vDown"));
+ if(!(isFinite(e.ideal)&&e.ideal>0&&e.ideal<=1e6))errs.push(u("vIdeal"));
+ if(!(intOk(e.total)&&e.total>0))errs.push(u("vTotal"));
+ if(!(intOk(e.good)&&e.good<=e.total))errs.push(u("vGood"));
+ if(![e.defects,e.rework,e.scrap].every(n=>intOk(n)&&n<=e.total))errs.push(u("vCounts"));
+ if(isFinite(e.good)&&isFinite(e.scrap)&&isFinite(e.total)&&e.good+e.scrap>e.total)errs.push(u("vGoodScrap"));
+ return errs}
+function entryPreview(){const el=$("#entryPreview");if(!el)return;const w=ws();if(!w)return;
+ const g=id=>{const x=$("#"+id);return x?x.value:""};
+ const e={date:g("f_date"),shift:g("f_shift"),line:g("f_line"),planned:+g("f_planned"),down:+g("f_down"),reason:g("f_reason"),ideal:+g("f_ideal"),total:+g("f_total"),good:+g("f_good"),defects:+g("f_defects"),rework:+g("f_rework"),scrap:+g("f_scrap"),operator:g("f_operator"),of:g("f_of")};
+ const errs=validateEntry(e,w);const box=$("#entryErrors");
+ if(errs.length){el.innerHTML="⚠ "+esc(errs.join(" · "));if(box){box.style.display="block";box.textContent=u("fixFields")+" "+errs.join(" · ")}return}
+ if(box)box.style.display="none";
+ const k=kpi(e);
+ el.innerHTML="<b>"+u("previewKpi")+"</b> OEE "+fmt(k.OEE)+"% · "+t("avail")+" "+fmt(k.A)+"% · "+t("perf")+" "+fmt(Math.min(k.P,100))+"%"+(k.P>100?" (brut "+fmt(k.P)+"%)":"")+" · "+t("qual")+" "+fmt(k.Q)+"% · FTQ "+fmt(k.FTQ)+"% · PPM "+fmt(k.PPM,0)}
+function filteredEntries(w){const q=fSearch.trim().toLowerCase();
+ let list=w.entries.filter(e=>(!fLine||e.line===fLine)&&(!fShift||e.shift===fShift)&&(!fReason||e.reason===fReason)&&(!fFrom||e.date>=fFrom)&&(!fTo||e.date<=fTo)
+  &&(!q||[e.date,e.line,e.shift,e.reason,e.operator,e.of].join(" ").toLowerCase().includes(q)));
+ list=list.slice();
+ if(fSort==="old")list.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
+ else if(fSort==="oeeDesc")list.sort((x,y)=>kpi(y).OEE-kpi(x).OEE);
+ else if(fSort==="oeeAsc")list.sort((x,y)=>kpi(x).OEE-kpi(y).OEE);
+ else list.sort((x,y)=>x.date>y.date?-1:x.date<y.date?1:0);
+ return list}
+function clearFilters(){fLine=fShift=fFrom=fTo=fSearch=fReason="";fSort="new";showN=50;render()}
+function setSearch(el){fSearch=el.value;showN=50;const pos=el.selectionStart;render();const n=$("#f_search");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+function filtersHTML(w){const reasons=[...new Set(w.entries.map(e=>e.reason).filter(Boolean))];
+ const active=fLine||fShift||fReason||fFrom||fTo||fSearch;
+ return `<div class="card no-print" style="margin:14px 0"><div class="filters" role="search">
+ <div style="flex:2 1 220px"><label for="f_search">🔎 ${u("search")}</label><input id="f_search" type="search" value="${esc(fSearch)}" placeholder="${esc(u("searchPh"))}" oninput="setSearch(this)"></div>
+ <div><label for="flt_line">${t("line")}</label><select id="flt_line" onchange="fLine=this.value;showN=50;render()"><option value="">${t("line")} : ${t("active")}</option>${w.lines.map(l=>`<option ${fLine===l?"selected":""}>${esc(l)}</option>`).join("")}</select></div>
+ <div><label for="flt_shift">${t("shift")}</label><select id="flt_shift" onchange="fShift=this.value;showN=50;render()"><option value="">A/B/C</option>${["A","B","C"].map(x=>`<option ${fShift===x?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div><label for="flt_reason">${t("downReason")}</label><select id="flt_reason" onchange="fReason=this.value;showN=50;render()"><option value="">${u("allReasons")}</option>${reasons.map(r=>`<option ${fReason===r?"selected":""}>${esc(r)}</option>`).join("")}</select></div>
+ <div><label for="flt_from">${t("date")} ≥</label><input id="flt_from" type="date" value="${fFrom}" onchange="fFrom=this.value;showN=50;render()"></div>
+ <div><label for="flt_to">${t("date")} ≤</label><input id="flt_to" type="date" value="${fTo}" onchange="fTo=this.value;showN=50;render()"></div>
+ <div><label for="flt_sort">↕</label><select id="flt_sort" onchange="fSort=this.value;render()">${[["new",u("sortNew")],["old",u("sortOld")],["oeeDesc",u("sortOeeDesc")],["oeeAsc",u("sortOeeAsc")]].map(([v,l])=>`<option value="${v}" ${fSort===v?"selected":""}>${l}</option>`).join("")}</select></div>
+ ${active?`<button type="button" class="btn btn-red" style="min-height:46px" onclick="clearFilters()">✕ ${u("clearF")}</button>`:""}
+ </div><p class="help" role="status">${u("showing")} <b>${filteredEntries(w).length}</b> / ${w.entries.length} ${t("entries")} · CSV = ${u("filtered")}</p></div>`}
+function onboardingHTML(w){if(DB.onboardHidden)return `<p class="no-print"><button type="button" class="btn btn-line" style="min-height:44px" onclick="DB.onboardHidden=false;save();render()">${u("showGuide")}</button></p>`;
+ const hasWs=DB.ws.length>0,hasLine=!!(w&&w.lines.length),hasEntry=!!(w&&w.entries.length),hasBackup=!!DB.lastBackup;
+ const steps=[[hasWs,u("s1")],[hasLine,u("s2")],[hasEntry,u("s3")],[hasBackup,u("s4")]];
+ const done=steps.filter(x=>x[0]).length,pct=Math.round(done/4*100);
+ const next=!hasWs?`<button type="button" class="btn btn-amber" onclick="document.querySelector('#wsName')&&document.querySelector('#wsName').focus()">${u("s1")}</button>`
+  :!hasLine?`<button type="button" class="btn btn-amber" onclick="appTab='lines';render()">${u("s2")}</button>`
+  :!hasEntry?`<button type="button" class="btn btn-amber" onclick="appTab='entry';render()">${u("s3")}</button>`
+  :!hasBackup?`<button type="button" class="btn btn-amber" onclick="backupJSON()">${u("exportB")}</button>`:"";
+ return `<div class="card no-print" style="margin:14px 0;border:2px solid var(--teal)"><div class="wsitem"><h3 style="margin:0">${u("onboardT")} — ${pct}%</h3><button type="button" class="btn btn-line" style="min-height:44px" onclick="DB.onboardHidden=true;save();render()">${u("dismiss")}</button></div>
+ <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${u("onboardT")}"><i style="width:${pct}%"></i></div>
+ <div class="steps">${steps.map(([d,l],i)=>`<div class="step ${d?"done":""}"><b>${d?"✅":"⬜"} ${i+1}. ${l}</b></div>`).join("")}</div>
+ ${done===4?`<p><b>${u("onboardDone")}</b></p>`:`<p>${u("next")} ${next} <button type="button" class="btn btn-line" onclick="loadDemo()">▶ ${t("demo")}</button> <button type="button" class="btn btn-line" onclick="go('help')">${u("help")}</button></p>`}</div>`}
+function localWarnHTML(){const stale=!DB.lastBackup||Date.now()-DB.lastBackup>7*864e5;
+ const hasData=DB.ws.some(w=>w.entries.length&&!w.demo);
+ const short=lang==="ar"?"المعطيات محفوظة غير في هاد المتصفح/الجهاز — صدّر نسخة JSON بانتظام.":lang==="en"?"Data lives only in this browser/device — export a JSON backup regularly.":"Données uniquement dans ce navigateur/appareil — exportez une sauvegarde JSON régulièrement.";
+ return `<div class="notice n-warn" role="note">🔒 ${short}${stale&&hasData?"<br><b>"+esc(u("backupWarn"))+"</b>":""}</div>`}
+function backupHTML(){const last=DB.lastBackup?new Date(DB.lastBackup).toISOString().slice(0,10):u("never");
+ return `<div class="card no-print" style="margin-top:16px"><h3>💾 ${u("backupT")}</h3><p>${u("backupP")}</p>
+ <p><b>${u("lastBackup")} ${last}</b> · ${DB.ws.length} ${t("ws")} · ${DB.ws.reduce((a,w)=>a+w.entries.length,0)} ${t("entries")} · ${DB.orders.length} ${a("myorders")}</p>
+ <div class="cta-row"><button type="button" class="btn btn-teal" onclick="backupJSON()">${u("exportB")}</button>
+ <label class="btn btn-line" style="margin:0;cursor:pointer">${u("importReplace")}<input type="file" accept=".json,application/json" class="sr-only" onchange="importJSON(event,'replace')"></label>
+ <label class="btn btn-line" style="margin:0;cursor:pointer">${u("importMerge")}<input type="file" accept=".json,application/json" class="sr-only" onchange="importJSON(event,'merge')"></label></div></div>`}
+function formulasHTML(w){const a=agg(w.entries);
+ const ex=a?`\n— ${w.name} (${w.entries.length} ${t("entries")}) : A=(${fmt(a.planned,0)}−${fmt(a.down,0)})/${fmt(a.planned,0)}=${fmt(a.A)}% · P=${fmt(a.total,0)}/${fmt(a.idealQty,0)}=${fmt(a.P)}% · Q=${fmt(a.good,0)}/${fmt(a.total,0)}=${fmt(a.Q)}% · OEE=${fmt(a.OEE)}% · FTQ=(${fmt(a.good,0)}−${fmt(a.rework,0)})/${fmt(a.total,0)}=${fmt(a.FTQ)}% · PPM=${fmt(a.defects,0)}/${fmt(a.total,0)}×1 000 000=${fmt(a.PPM,0)}`:"";
+ return `<div class="card" style="margin-top:16px"><h3>${u("formulasT")}</h3><p>${u("formulasP")}</p>
+ <div class="formula" tabindex="0">${esc(u("formulaLine"))}${esc(ex)}</div>
+ <p class="help">${u("defectsHelp")} ${u("goodHelp")}</p></div>`}
+function reportPreviewHTML(w){const txt=reportText(w,reportPeriod);
+ return `<div class="card" id="reportCard" style="margin-top:16px"><h3>${u("previewT")} — ${esc(w.name)}</h3>
+ <div class="appbar no-print" role="group" aria-label="${u("report")}">${[["day",u("periodDay")],["week",u("periodWeek")],["month",u("periodMonth")],["all",u("periodAll")]].map(([v,l])=>`<button type="button" class="${reportPeriod===v?"on":""}" ${reportPeriod===v?'aria-current="true"':""} onclick="reportPeriod='${v}';render()">${l}</button>`).join("")}</div>
+ <pre class="report" id="reportPreview" tabindex="0">${esc(txt)}</pre>
+ <p class="help no-print">${u("reportNote")}</p>
+ <div class="cta-row no-print"><button type="button" class="btn btn-teal" onclick="downloadReport(reportPeriod)">⬇ ${u("report")} (.txt)</button>
+ <button type="button" class="btn btn-line" onclick="copyReport()">${u("copy")}</button>
+ <button type="button" class="btn btn-navy" onclick="emailReport(reportPeriod)">✉ ${t("sendMail")}</button>
+ <button type="button" class="btn btn-amber" onclick="printReport()">${u("printReport")}</button></div></div>`}
+function copyReport(){const w=ws();if(!w)return;const txt=reportText(w,reportPeriod);
+ const done=()=>{msg=u("copied");render()};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>{fallbackCopy(txt);done()});
+ else{fallbackCopy(txt);done()}}
+function fallbackCopy(txt){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove()}
+function printReport(){document.body.classList.add("printing-report");window.print();setTimeout(()=>document.body.classList.remove("printing-report"),500)}
+function helpHTML(){const w=ws();
+ return `<section><div class="wrap"><h2>${u("helpT")}</h2><p class="sub">${u("helpP")}</p>
+ <div class="card"><h3>${u("startT")}</h3><div class="steps">${[u("s1"),u("s2"),u("s3"),u("s4")].map((x,i)=>`<div class="step"><b>${i+1}. ${x}</b></div>`).join("")}</div>
+ <div class="cta-row"><button type="button" class="btn btn-amber" onclick="startTrial()">${t("trial")}</button><button type="button" class="btn btn-teal" onclick="go('app')">${t("seeApp")}</button><button type="button" class="btn btn-line" onclick="loadDemo();go('app')">▶ ${t("demo")}</button></div></div>
+ <div class="notice n-warn" role="note"><b>${u("localT")}</b><br>${esc(u("localP"))}</div>
+ ${w?formulasHTML(w):`<div class="card" style="margin-top:16px"><h3>${u("formulasT")}</h3><p>${u("formulasP")}</p><div class="formula" tabindex="0">${esc(u("formulaLine"))}</div></div>`}
+ <div class="card" style="margin-top:16px"><h3>${u("defT")}</h3>
+ <p><b>${t("planned")} :</b> ${u("plannedHelp")}</p><p><b>${t("down")} :</b> ${u("downHelp")}</p>
+ <p><b>${t("ideal")} :</b> ${u("idealHelp")}</p><p><b>${t("good")} :</b> ${u("goodHelp")}</p>
+ <p><b>${t("defects")} :</b> ${u("defectsHelp")}</p><p><b>${t("of")} :</b> ${u("ofHelp")}</p></div>
+ ${backupHTML()}
+ <div class="card" style="margin-top:16px"><h3>${u("faqT")}</h3>
+ ${[1,2,3,4].map(i=>`<details><summary>${u("faq"+i+"q")}</summary><p>${u("faq"+i+"a")}</p></details>`).join("")}
+ <h3>${u("contactT")}</h3><p>📧 <a href="mailto:eljayayoub11@gmail.com"><b>eljayayoub11@gmail.com</b></a> · CableKPI — Kénitra, Maroc<br><b>500 MAD</b> (${t("plan1")}) · <b>3 000 MAD</b> (${t("plan2")}) · ${t("trial")}</p></div>
+ </div></section>`}
 
 render();
 </script>
