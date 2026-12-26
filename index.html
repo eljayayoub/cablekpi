@@ -101,6 +101,38 @@ caption{text-align:start;font-weight:800;padding:10px}
  body.printing-report #reportCard .no-print{display:none!important}
 }
 
+
+/* human interactive layer */
+html{scroll-behavior:smooth}
+.hero{position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-40%;background:radial-gradient(circle at 20% 20%,#0fb5a855,transparent 35%),radial-gradient(circle at 85% 15%,#f59e0b44,transparent 32%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+@keyframes drift{to{transform:translate(3%,2%) scale(1.06)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 #0fb5a866}50%{box-shadow:0 0 0 9px #0fb5a800}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px #0a1a2f1c;border-color:#0fb5a866}
+.btn{transition:transform .18s,filter .18s,box-shadow .18s}.btn:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 10px 22px #0a1a2f26}
+.nav nav button,.lang button,.appbar button{transition:all .2s}.nav nav button:hover{background:#ffffff22;transform:translateY(-1px)}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ee6a8;margin-inline-end:7px;animation:pulseDot 1.8s infinite}
+.demo-card{background:linear-gradient(160deg,#ffffff,#eefaf8);border:2px solid #0fb5a855;border-radius:22px;padding:22px;margin-top:24px;box-shadow:0 18px 45px #0a1a2f18}
+.demo-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:center}
+.slider-row{margin:14px 0}.slider-row label{display:flex;justify-content:space-between;color:var(--ink);font-size:.95rem}
+input[type=range]{-webkit-appearance:none;appearance:none;height:10px;padding:0;border:0;border-radius:99px;background:linear-gradient(90deg,var(--teal) var(--fill,50%),#e3ddd0 var(--fill,50%));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--amber);box-shadow:0 4px 14px #0003;cursor:grab}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--amber);box-shadow:0 4px 14px #0003;cursor:grab}
+.gauge{width:min(230px,70vw);aspect-ratio:1;margin:auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal) calc(var(--oee,60)*1%),#e8e2d4 0);transition:background .35s;position:relative}
+.gauge:before{content:"";position:absolute;inset:16px;background:#fff;border-radius:50%;box-shadow:inset 0 2px 12px #0001}
+.gauge b{position:relative;font-size:2.6rem;line-height:1}.gauge span{position:relative;color:var(--mut);font-weight:800}
+.mini-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center}
+.mini-kpis div{background:#0a1a2f;color:#fff;border-radius:14px;padding:10px 4px}.mini-kpis b{display:block;font-size:1.05rem}.mini-kpis span{font-size:.72rem;color:#a9c3d9}
+.verdict{font-weight:900;text-align:center;margin:12px 0 0;font-size:1.05rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:10px 14px;font-weight:800;min-height:44px;transition:all .2s}.chip:hover,.chip.on{background:var(--navy);color:#fff;transform:translateY(-2px)}
+.toast{position:fixed;inset-inline:16px;bottom:86px;z-index:80;max-width:520px;margin:auto;background:var(--navy);color:#fff;border-radius:16px;padding:14px 18px;font-weight:800;box-shadow:0 18px 45px #0005;animation:rise .35s ease;text-align:center}
+@media(max-width:760px){.demo-grid{grid-template-columns:1fr}.gauge{width:200px}.card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.hero:before,.live-dot{animation:none}.reveal{opacity:1;transform:none;transition:none}.card,.btn{transition:none}}
 </style></head><body>
 <a class="skip" href="#app" id="skipLink">Aller au contenu / Skip to content</a>
 <header><div class="wrap nav"><div class="logo">Cable<b>KPI</b><span>.</span></div><nav id="mainnav" aria-label="Navigation principale"></nav><div class="lang" id="langbar" role="group" aria-label="Langue / Language / اللغة"></div></div></header>
@@ -273,11 +305,11 @@ document.title="CableKPI — "+(view==="help"?u("help"):view==="app"?t("app"):vi
 function homeHTML(){return `<div class="hero"><div class="wrap"><span class="pill">OEE/TRS · FTQ · PPM</span><h1>${t("heroT")}</h1><p>${t("heroP")}</p>
 <div class="cta-row"><button class="btn btn-amber" onclick="startTrial()">${t("trial")}</button><button class="btn btn-ghost" onclick="go('app')">${t("seeApp")}</button><button class="btn btn-teal" onclick="go('account')">${a("account")}</button><button class="btn btn-ghost" onclick="go('help')">${u("help")}</button></div>
 <div class="kpis"><div class="kpi"><b>12</b><span>${t("h1")}</span></div><div class="kpi"><b>7</b><span>${t("h2")}</span></div><div class="kpi"><b>500</b><span>${t("h3")}</span></div><div class="kpi"><b>0</b><span>${t("h4")}</span></div></div></div></div>
-<section><div class="wrap"><h2>${t("whyT")}</h2><p class="sub">${t("whyP")}</p><div class="grid">
+<section><div class="wrap">${demoHTML()}<h2 style="margin-top:38px">${t("whyT")}</h2><p class="sub">${t("whyP")}</p><div class="grid">
 ${[["💰","w1"],["📱","w2"],["📈","w3"],["📄","w4"]].map(([i,k])=>`<div class="card"><div class="ico">${i}</div><h3>${t(k+"t")}</h3><p>${t(k+"p")}</p></div>`).join("")}</div>
 <div class="card" style="margin-top:22px"><h3>${t("roiT")}</h3><p>${t("roiP")}</p><div class="formgrid">
-<div><label>${t("roiDown")}</label><input id="roiH" type="number" value="40" min="0" oninput="roi()"></div>
-<div><label>${t("roiCost")}</label><input id="roiC" type="number" value="1500" min="0" oninput="roi()"></div></div>
+<div><label>${t("roiDown")}</label><input id="roiH" type="number" value="40" min="0" oninput="roi()"><input aria-label="roi hours slider" type="range" min="0" max="200" value="40" oninput="document.querySelector('#roiH').value=this.value;roi()"></div>
+<div><label>${t("roiCost")}</label><input id="roiC" type="number" value="1500" min="0" oninput="roi()"><input aria-label="roi cost slider" type="range" min="0" max="5000" step="100" value="1500" oninput="document.querySelector('#roiC').value=this.value;roi()"></div></div>
 <p style="font-size:1.25rem"><b>${t("roiRes")} <span id="roiOut" style="color:var(--red)">60 000 MAD</span></b></p></div>
 ${compareHTML()}<div class="card" style="margin-top:16px"><h3>FAQ</h3><p><b>?</b> ${t("trialNote")}</p><p>📧 <a href="mailto:cablekpi.ma@gmail.com"><b>cablekpi.ma@gmail.com</b></a> · CableKPI — Kénitra, Maroc</p><p><b>500 / 3 000 MAD</b> · OEE/TRS · FTQ · PPM · CSV · PDF</p><p>🔒 ${t("appP")}</p></div>
 </div></section>`}
@@ -364,11 +396,38 @@ ${orderMsg?`<div class="notice n-ok">${orderMsg}</div>`:""}
 <button class="btn btn-amber" style="width:100%;margin-top:16px">${t("sendOrder")}</button>
 <p style="color:var(--mut);font-size:.9rem">${t("trialNote")}</p></form></div></section>`}
 
+
+const DEMO={fr:{live:"Essayez maintenant — bougez les curseurs",title:"🎛️ Votre ligne, en direct",sub:"Un exemple simple : changez les arrêts et la qualité, regardez l'OEE réagir comme dans l'atelier.",down:"Arrêts (min / équipe)",good:"Bonnes pièces (%)",speed:"Cadence vs idéal (%)",verdictBad:"🔴 Ligne en difficulté — les arrêts mangent le profit",verdictMid:"🟠 Correct, mais il reste de l'argent sur la table",verdictGood:"🟢 Belle ligne — gardez ce rythme !",try:"Créer mon espace gratuit →",presets:["😖 Journée difficile","😐 Journée normale","🚀 Belle journée"]},
+en:{live:"Try it now — move the sliders",title:"🎛️ Your line, live",sub:"A simple example: change downtime and quality, watch OEE react like on the shop floor.",down:"Downtime (min / shift)",good:"Good pieces (%)",speed:"Rate vs ideal (%)",verdictBad:"🔴 Line in trouble — downtime eats profit",verdictMid:"🟠 OK, but money is left on the table",verdictGood:"🟢 Great line — keep this pace!",try:"Create my free workspace →",presets:["😖 Hard day","😐 Normal day","🚀 Great day"]},
+ar:{live:"جرّب دابا — حرّك المؤشرات",title:"🎛️ الخط ديالك، مباشرة",sub:"مثال بسيط: بدّل التوقفات والجودة، وشوف OEE كيتفاعل بحال في الورشة.",down:"التوقفات (دقيقة / فريق)",good:"القطع الصالحة (%)",speed:"الإيقاع مقارنة بالمثالي (%)",verdictBad:"🔴 الخط في مشكل — التوقفات كياكلو الربح",verdictMid:"🟠 مزيان، ولكن باقي فلوس ضايعة",verdictGood:"🟢 خط رائع — حافظ على هاد الإيقاع!",try:"أنشئ مساحتي المجانية ←",presets:["😖 نهار صعيب","😐 نهار عادي","🚀 نهار رائع"]}};
+let demoState={down:45,good:96,speed:88};
+function demoHTML(){const d=DEMO[lang];const row=(id,label,min,max,val,unit)=>`<div class="slider-row"><label for="${id}"><span>${label}</span><b id="${id}Val">${val}${unit}</b></label><input id="${id}" type="range" min="${min}" max="${max}" value="${val}" oninput="demoState.${id.slice(5)}=+this.value;demoCalc()"></div>`;
+return `<div class="demo-card reveal"><span class="pill" style="background:#0fb5a81a;color:#05665e;border-color:#0fb5a855"><span class="live-dot"></span>${d.live}</span><h2>${d.title}</h2><p class="sub">${d.sub}</p><div class="demo-grid"><div>
+${row("demo_down",d.down,0,180,demoState.down," min")}${row("demo_good",d.good,80,100,demoState.good,"%")}${row("demo_speed",d.speed,50,110,demoState.speed,"%")}
+<div class="chips">${d.presets.map((x,i)=>`<button type="button" class="chip" onclick="demoPreset(${i})">${x}</button>`).join("")}</div></div>
+<div><div class="gauge" id="demoGauge" role="img" aria-label="OEE"><div style="text-align:center;position:relative"><b id="demoOee">—</b><br><span>OEE / TRS</span></div></div>
+<div class="mini-kpis"><div><b id="demoA">—</b><span>Dispo.</span></div><div><b id="demoP">—</b><span>Perf.</span></div><div><b id="demoQ">—</b><span>Qualité</span></div></div>
+<p class="verdict" id="demoVerdict" role="status"></p></div></div>
+<div class="cta-row"><button class="btn btn-amber" onclick="startTrial()">${d.try}</button><button class="btn btn-line" onclick="loadDemo();go('app')">▶ ${t("demo")}</button></div></div>`}
+function demoPreset(i){demoState=[{down:120,good:88,speed:65},{down:45,good:96,speed:88},{down:10,good:99,speed:102}][i];render()}
+function demoCalc(){const planned=450,A=Math.max(0,(planned-demoState.down)/planned*100),P=Math.min(demoState.speed,110),Q=demoState.good,OEE=A/100*P/100*Q;
+const set=(id,v)=>{const e=document.querySelector(id);if(e)e.textContent=v};
+set("#demo_downVal",demoState.down+" min");set("#demo_goodVal",demoState.good+"%");set("#demo_speedVal",demoState.speed+"%");
+set("#demoOee",fmt(OEE,1)+"%");set("#demoA",fmt(A,0)+"%");set("#demoP",fmt(P,0)+"%");set("#demoQ",fmt(Q,0)+"%");
+const g=document.querySelector("#demoGauge");if(g){g.style.setProperty("--oee",Math.min(OEE,100));g.setAttribute("aria-label","OEE "+fmt(OEE,1)+"%")}
+const d=DEMO[lang];set("#demoVerdict",OEE<50?d.verdictBad:OEE<85?d.verdictMid:d.verdictGood);
+document.querySelectorAll('input[type=range]').forEach(r=>{const pct=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty("--fill",pct+"%")})}
+function humanize(){document.querySelectorAll("#app .card,#app .demo-card,#app .price").forEach((el,i)=>{el.classList.add("reveal");el.style.transitionDelay=Math.min(i%6*60,300)+"ms"});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+document.querySelectorAll(".kpi b").forEach(el=>{const target=parseFloat(el.textContent);if(!isFinite(target)||target===0)return;let cur=0;const step=target/28;const tick=()=>{cur+=step;if(cur>=target)el.textContent=target;else{el.textContent=Math.round(cur);requestAnimationFrame(tick)}};tick()});
+if(document.querySelector("#demoGauge"))demoCalc();
+document.querySelectorAll('input[type=range]').forEach(r=>{const pct=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty("--fill",pct+"%")})}
 function render(){nav();$("#app").innerHTML=view==="home"?homeHTML():view==="dept"?deptHTML():view==="pricing"?pricingHTML():view==="app"?appHTML():view==="account"?accountHTML():view==="help"?helpHTML():orderHTML();
 if(view==="home")roi();if(view==="dept")deptKpi();
 if(view==="order"&&DB.account){const n=$("#o_name"),e=$("#o_email"),c=$("#o_company");if(n&&!n.value)n.value=DB.account.name||"";if(e&&!e.value)e.value=DB.account.email||"";if(c&&!c.value)c.value=DB.account.company||""}
 const lv=$("#live");if(lv)lv.textContent=msg||orderMsg||"";
-if(view==="app"&&appTab==="entry")entryPreview()}
+if(view==="app"&&appTab==="entry")entryPreview();humanize()}
 // --- Competitor-inspired improvements (original implementation) ---
 function alertsHTML(w){const a=agg(w.entries);if(!a)return"";const al=[];const tgt=w.targetOEE||70;
 if(a.OEE<tgt)al.push(`⚠ OEE ${fmt(a.OEE)}% < objectif ${tgt}%`);
